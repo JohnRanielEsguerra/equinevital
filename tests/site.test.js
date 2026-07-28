@@ -1,0 +1,357 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("index.html", "utf8");
+const shopSource = fs.readFileSync("shop-links.js", "utf8");
+const productSource = fs.readFileSync("product-data.js", "utf8");
+
+test("sections appear in the required order", () => {
+  const ids = ["home","who-we-help","investment","challenges","benefits","products","horses","riders","resources","partner","science","testimonials","faq","final-cta","contact"];
+  const positions = ids.map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(positions.every((position) => position >= 0));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+});
+
+test("contact controls have labels and consent", () => {
+  for (const id of ["full-name","email","phone","country","role","help","message","consent"]) {
+    assert.match(html, new RegExp(`for="${id}"`));
+  }
+  const contact = html.match(/<section id="contact"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(contact, /id="equinevital-contact-form"/);
+  assert.match(contact, /data-contact-form-link/);
+  assert.doesNotMatch(contact, /mailto:|details pending/);
+  assert.match(contact, /https:\/\/m\.me\/equinevitalhorsehealth/);
+  assert.match(contact, /https:\/\/wa\.me\/639708284526\?text=/);
+  assert.match(contact, /https:\/\/www\.facebook\.com\/equinevitalhorsehealth/);
+  assert.match(contact, /href="tel:\+639708284526"/);
+  assert.match(contact, /id="message-count"[^>]+aria-live="polite"/);
+});
+
+test("claims disclaimer is present", () => {
+  assert.match(html, /not intended to diagnose, treat, cure or prevent disease/i);
+});
+
+test("Why EquineVital presents four accessible value propositions without unsupported claims", () => {
+  const section = html.match(/<section id="benefits"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.equal((section.match(/class="why-equinevital__card"/g) || []).length, 4);
+  assert.equal((section.match(/class="why-equinevital__points"/g) || []).length, 4);
+  assert.equal((section.match(/<svg[^>]+aria-hidden="true"/g) || []).length, 4);
+  assert.match(section, /Practical, non-invasive wellness products supported by clear guidance/);
+  assert.match(section, /appropriate professional advice where needed/);
+  assert.doesNotMatch(section, /clinically proven|veterinarian approved|trusted by thousands|guaranteed performance/i);
+});
+
+test("trusted experiences are sourced, separated from research, and claim-limited", () => {
+  const source = fs.readFileSync("experiences-data.js", "utf8");
+  const context = { window: {} };
+  vm.runInNewContext(source, context);
+  const experiences = context.window.equineExperiences;
+  assert.equal(experiences.length, 21);
+  assert.equal(experiences[0].name, "Martha Josey");
+  assert.equal(experiences[0].featured, true);
+  assert.ok(experiences.every((item) => item.sourceUrl.startsWith("https://")));
+  assert.ok(experiences.every((item) => item.originalSourceUrl.startsWith("https://")));
+  assert.ok(experiences.every((item) => item.summary.split(/\s+/).length >= 35));
+  assert.ok(experiences.every((item) => item.summary.split(/\s+/).length <= 75));
+  assert.ok(experiences.every((item) => typeof item.credentials === "string"));
+  assert.ok(experiences.every((item) => item.imageVerified === false));
+  assert.ok(experiences.every((item) => item.imageUrl === ""));
+  assert.ok(experiences.every((item) => item.imageAlt.includes("no portrait is published")));
+  assert.ok(experiences.every((item) => item.imageLicence.includes("No identity-verified image")));
+  assert.equal(experiences.filter((item) => item.verificationStatus === "EXCLUDED").length, 3);
+  assert.equal(experiences.filter((item) => item.featured && item.verificationStatus !== "EXCLUDED").length, 8);
+  assert.doesNotMatch(source, /clinically proven|guaranteed|veterinarian approved|trusted by thousands/i);
+  const sciencePosition = html.indexOf('id="science"');
+  const experiencesPosition = html.indexOf('id="testimonials"');
+  const faqPosition = html.indexOf('id="faq"');
+  assert.ok(sciencePosition < experiencesPosition && experiencesPosition < faqPosition);
+  assert.match(html, /not scientific evidence or guarantees of similar results/i);
+});
+
+test("science evidence library separates sources, limitations, and licensed visuals", () => {
+  const science = html.match(/<section id="science"[\s\S]*?<\/section>\s*<section id="testimonials"/)?.[0] || "";
+  const research = html.match(/<dialog id="research-dialog"[\s\S]*?<\/dialog>/)?.[0] || "";
+  assert.match(science, /The Science Behind Phototherapy/);
+  assert.match(science, /Product-Specific Reports/);
+  assert.match(science, /Independent Equine PBM\/Laser Research/);
+  assert.match(science, /Evidence Limitations/);
+  assert.match(science, /Explore the Research/);
+  assert.match(science, /Research &amp; source policy/);
+  assert.match(research, /manufacturer-hosted report/);
+  assert.match(research, /not AcuLife-specific/);
+  assert.match(research, /mixed\/negative finding/);
+  assert.match(research, /no clinically significant effect/);
+  assert.match(research, /EquineVital did not conduct or sponsor/);
+  assert.match(research, /cannot be assumed to demonstrate the effectiveness of wearable patches/);
+  assert.match(research, /Thermography maps surface-temperature patterns/);
+  assert.doesNotMatch(science + research, /\bscientifically proven\b|\bclinically proven\b|\bguaranteed\b|\btreats\b|\bcures\b/i);
+
+  const images = [...science.matchAll(/<img\b[^>]+>/g)].map((match) => match[0]);
+  assert.equal(images.length, 2);
+  for (const image of images) {
+    assert.match(image, /\balt="[^"]{20,}"/);
+    assert.match(image, /\bwidth="\d+"/);
+    assert.match(image, /\bheight="\d+"/);
+    assert.match(image, /\bsizes="[^"]+"/);
+    assert.match(image, /\bloading="lazy"/);
+  }
+  assert.match(science, /Photo by Barbara Olsen via Pexels/);
+  assert.match(science, /USDA photo by Christophe Paul, public domain, via Wikimedia Commons/);
+  assert.match(science, /this is not AcuLife testing/);
+});
+
+test("research links are secure, protected, and the local guide exists", () => {
+  const research = html.match(/<dialog id="research-dialog"[\s\S]*?<\/dialog>/)?.[0] || "";
+  const externalLinks = [...research.matchAll(/<a\b[^>]+href="(https:\/\/[^"]+)"[^>]*>/g)];
+  assert.ok(externalLinks.length >= 11);
+  for (const [tag, url] of externalLinks) {
+    assert.match(url, /^https:\/\//);
+    assert.match(tag, /target="_blank"/);
+    assert.match(tag, /rel="noopener noreferrer"/);
+    assert.doesNotMatch(tag, /\bdownload(?:=|\s|>)/);
+  }
+  assert.match(research, /href="downloads\/equine-phototherapy-research-guide\.html" download/);
+  assert.ok(fs.existsSync("downloads/equine-phototherapy-research-guide.html"));
+  assert.ok(fs.existsSync("downloads/research-guide.css"));
+  assert.ok(fs.existsSync("assets/images/science/horse-leg-examination-barbara-olsen.webp"));
+  assert.ok(fs.existsSync("assets/images/science/usda-equine-thermography-calibration.jpg"));
+  assert.ok(fs.existsSync("PUBLIC_ASSET_CREDITS.md"));
+});
+
+test("all product packaging is local and AcuLife appears throughout the showcase", () => {
+  assert.ok((html.match(/src="assets\/products\//g) || []).length >= 12);
+  assert.ok((html.match(/src="assets\/products\/aculife\.webp"/g) || []).length >= 2);
+  assert.doesNotMatch(html, /<img[^>]+src="https?:\/\//);
+});
+
+test("Who We Work With uses ten local photographic cards", () => {
+  assert.equal((html.match(/src="assets\/audiences\//g) || []).length, 10);
+  assert.equal((html.match(/class="audience-card"/g) || []).length, 10);
+});
+
+test("investment collage uses four accessible local photographic cards", () => {
+  assert.equal((html.match(/class="investment-card"/g) || []).length, 4);
+  assert.equal((html.match(/src="assets\/investment\//g) || []).length, 4);
+
+  const collage = html.match(/<div class="collage"[\s\S]*?<\/div>/)?.[0] || "";
+  assert.equal((collage.match(/loading="lazy"/g) || []).length, 4);
+  assert.equal((collage.match(/alt="[^"]+"/g) || []).length, 4);
+  assert.equal((collage.match(/width="\d+" height="\d+"/g) || []).length, 4);
+});
+
+test("hero uses the local editorial image with priority loading", () => {
+  assert.match(html, /rel="preload" as="image" href="assets\/hero\/equinevital-editorial-hero\.png"/);
+  assert.match(html, /<img src="assets\/hero\/equinevital-editorial-hero\.png"[^>]+width="1672" height="941" fetchpriority="high">/);
+  assert.doesNotMatch(html, /Approved competition imagery required/);
+});
+
+test("all shop buttons use the central Joanna Whittaker configuration", () => {
+  const configured = Object.fromEntries(
+    [...shopSource.matchAll(/^\s*(\w+):\s*"(https:\/\/lifewave\.com\/joannawhittaker\/[^"]+)"/gm)]
+      .map((match) => [match[1], match[2]])
+  );
+  const required = ["storefront","aculife","icewave","x39","x49","energyEnhancer","aeon","glutathione","carnosine","alavida","sp6Complete","cellergizeMorning","cellergizeEvening"];
+  assert.deepEqual(Object.keys(configured), required);
+  assert.equal(configured.aculife, configured.storefront);
+  assert.equal(configured.cellergizeMorning, configured.storefront);
+  assert.equal(configured.cellergizeEvening, configured.storefront);
+
+  const shopTags = [...html.matchAll(/<a\b[^>]*\bdata-shop-product="([^"]+)"[^>]*>/g)];
+  assert.ok(shopTags.length >= 18);
+  for (const [, key] of shopTags) assert.ok(configured[key], `missing configuration for ${key}`);
+  for (const [tag] of shopTags) {
+    assert.match(tag, /href="https:\/\/lifewave\.com\/joannawhittaker\/[^"]+"/);
+    assert.match(tag, /target="_blank"/);
+    assert.match(tag, /rel="noopener noreferrer"/);
+    assert.doesNotMatch(tag, /lifewaveinc|javascript:void|href="#"|href=""/);
+  }
+});
+
+test("product audiences, rider badges and unified filters are consistent", () => {
+  const audiences = Object.fromEntries(
+    [...shopSource.matchAll(/^\s*(\w+):\s*"(horses|humans|riders-and-horses)"/gm)]
+      .map((match) => [match[1], match[2]])
+  );
+  assert.deepEqual(audiences, {
+    aculife: "horses",
+    icewave: "riders-and-horses",
+    x39: "humans",
+    x49: "humans",
+    energyEnhancer: "humans",
+    aeon: "humans",
+    glutathione: "humans",
+    carnosine: "humans",
+    alavida: "humans",
+    sp6Complete: "humans",
+    cellergizeMorning: "humans",
+    cellergizeEvening: "humans"
+  });
+
+  const script = fs.readFileSync("script.js", "utf8");
+  assert.match(script, /FOR RIDERS|publicBadge/);
+  assert.match(script, /card\.hidden = !isVisible/);
+  assert.match(script, /allowedIds\.has\(card\.dataset\.productId\)/);
+  assert.match(script, /button\.setAttribute\("aria-pressed"/);
+});
+
+test("all twelve product records feed the reusable details drawer", () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(`${shopSource};globalThis.__shopLinks=shopLinks`, context);
+  vm.runInContext(`${productSource};globalThis.__productDetails=productDetails`, context);
+  const products = context.__productDetails;
+  const canonicalIds = ["aculife","icewave","x39","x49","energy-enhancer","aeon","glutathione","carnosine","alavida","sp6-complete","cellergize-morning","cellergize-evening"];
+  assert.equal(Object.keys(products).length, 12);
+  assert.deepEqual(Object.values(products).map((product) => product.id), canonicalIds);
+  assert.match(html, /id="product-drawer"[^>]+role="dialog"[^>]+aria-modal="true"/);
+  assert.match(html, /id="product-drawer-backdrop"/);
+
+  for (const [key, product] of Object.entries(products)) {
+    assert.equal(product.audience, key === "aculife" ? "horses" : key === "icewave" ? "riders-and-horses" : "humans");
+    assert.match(product.shopUrl, /^https:\/\/lifewave\.com\/joannawhittaker/);
+    assert.ok(product.faqs.length >= 5);
+    assert.ok(product.quickFacts.length >= 4);
+    assert.ok(product.resources.every(([, url]) => /^https:\/\/(www\.)?lifewave\.com\//.test(url)));
+  }
+
+  const script = fs.readFileSync("script.js", "utf8");
+  assert.match(script, /productDrawerBackdrop\.addEventListener\("click", closeProductDrawer\)/);
+  assert.match(script, /event\.key === "Escape"/);
+  assert.match(script, /productDrawerReturnFocus\.focus\(\)/);
+  assert.match(script, /event\.clientY - drawerTouchStartY > 80/);
+});
+
+test("final product matrix stores every supplied point without coordinates", () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(`${shopSource};${productSource};globalThis.__productDetails=productDetails`, context);
+  const products = context.__productDetails;
+  const expectedPoints = { aculife:2, icewave:11, x39:4, x49:4, energyEnhancer:3, aeon:3, glutathione:3, carnosine:3, alavida:2, sp6Complete:2, cellergizeMorning:0, cellergizeEvening:0 };
+  for (const [key, count] of Object.entries(expectedPoints)) {
+    const product = products[key];
+    assert.equal(product.placementPoints.length, count);
+    for (const point of product.placementPoints) {
+      assert.equal(point.markerCoordinateStatus, "awaiting-coordinate-reference");
+      assert.equal(point.referenceStatus, "supplied-name");
+      assert.ok(point.requiredBodyView);
+    }
+    assert.equal(product.contact.inquiryType, "Product Guidance");
+    assert.match(product.shopUrl, /^https:\/\/lifewave\.com\/joannawhittaker/);
+  }
+  for (const key of ["cellergizeMorning","cellergizeEvening"]) {
+    const guide = products[key].placementArtwork;
+    assert.equal(guide.status, "verified");
+    assert.ok(guide.views.length);
+    assert.ok(guide.views.every((view) => fs.existsSync(view.imageSrc)));
+  }
+});
+
+test("public drawer renders verified temporary guidance and contact fallback is wired", () => {
+  const script = fs.readFileSync("script.js", "utf8");
+  assert.match(script, /\["verified", "approved"\]\.includes/);
+  assert.match(script, /View Current Official Guidance/);
+  assert.match(script, /data-drawer-contact/);
+  assert.match(script, /productInterest\.value = product\.name/);
+  assert.match(script, /if \(!message\.value\.trim\(\)\)/);
+  assert.match(html, /id="product-interest" name="product" type="hidden"/);
+  assert.match(html, /id="drawer-navigation-status"[^>]+aria-live="polite"/);
+});
+
+test("drawers expose static authorized-artwork states without interactive placement controls", () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(`${shopSource};${productSource};globalThis.__productDetails=productDetails`, context);
+  const products = context.__productDetails;
+  const script = fs.readFileSync("script.js", "utf8");
+  assert.match(script, /Placement artwork pending approved anatomical reference/);
+  assert.match(script, /Exact marker positions are not published until reviewer-approved/);
+  assert.match(script, /IceWave for Riders/);
+  assert.match(script, /IceWave for Horses/);
+  assert.match(script, /View Current Official Guidance/);
+  assert.match(script, /data-drawer-contact/);
+});
+
+test("all twelve products have local packaging, rider labels, goal coverage and drawer CTAs", () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(`${shopSource};${productSource};globalThis.__productDetails=productDetails`, context);
+  const products = context.__productDetails;
+  const script = fs.readFileSync("script.js", "utf8");
+  for (const [key, product] of Object.entries(products)) {
+    assert.ok(product.image, `${key} missing packaging data`);
+    assert.ok(fs.existsSync(product.image[0]), `${key} missing local packaging file`);
+    if (product.audience === "humans") assert.equal(product.publicBadge, "FOR RIDERS");
+    assert.match(script, new RegExp(`data-product-details="\\$\\{key\\}"|data-product-details="\\$\\{key\\}"`));
+    assert.ok(script.includes(`"${key}"`) || script.includes(`'${key}'`), `${key} missing from generated UI`);
+  }
+  assert.doesNotMatch(productSource + script, /FOR HUMANS|Human Wellness Products|For Humans/);
+  for (const goal of ["Performance","Recovery","Comfort & Mobility","Energy & Endurance","Stress & Recovery","Healthy Aging","Skin Wellness","Digestive Wellness","Evening Recovery"]) {
+    assert.ok(script.includes(goal), `missing goal ${goal}`);
+  }
+});
+
+test("For Riders is the single filtered rider catalog", () => {
+  const script = fs.readFileSync("script.js", "utf8");
+  const allFilter = script.match(/all:\s*\{[\s\S]*?productIds:\s*\[([^\]]+)\]/)?.[1] || "";
+  const expectedProducts = ["x39","x49","energy-enhancer","icewave","aeon","glutathione","carnosine","alavida","sp6-complete","cellergize-morning","cellergize-evening"];
+  for (const key of expectedProducts) assert.ok(allFilter.includes(`"${key}"`), `missing rider product ${key}`);
+  assert.ok(!allFilter.includes('"aculife"'));
+  for (const filter of ["All Products","Energy & Endurance","Performance","Recovery & Comfort","Travel & Stress","Healthy Aging","Daily Wellness"]) assert.ok(script.includes(filter));
+  assert.match(script, /data-rider-filter/);
+  assert.match(script, /class="product-card rider-product-card rider-catalog-card" data-product-id="\$\{product\.id\}"/);
+  assert.match(script, /rider-filter-status/);
+  assert.match(script, /card\.hidden = !isVisible/);
+  assert.match(script, /data-product-details="\$\{product\.drawerKey\}"/);
+  assert.match(script, /No rider products are currently available for this wellness goal/);
+  assert.match(script, /View All Products/);
+  assert.match(script, /id="rider-filter-title"/);
+  assert.match(script, /id="rider-filter-description"/);
+  assert.match(script, /id="rider-filter-announcement"[^>]+aria-live="polite"/);
+  for (const description of [
+    "Explore the complete rider wellness range",
+    "For early mornings, long stable days",
+    "For active routines focused on training preparation",
+    "For post-activity wellness, muscle comfort",
+    "For busy travel days, changing routines",
+    "For long-term wellness, mobility",
+    "For everyday routines beyond riding"
+  ]) assert.ok(script.includes(description));
+  assert.match(script, /card\.setAttribute\("aria-hidden", String\(!isVisible\)\)/);
+  assert.match(script, /element\.setAttribute\("tabindex", "-1"\)/);
+
+  const riderHtml = html.match(/<section id="riders"[\s\S]*?<section id="resources"/)?.[0] || "";
+  assert.doesNotMatch(riderHtml, /section-shop-actions|Shop X49|Shop Morning/);
+  assert.match(riderHtml, /Supporting riders through training, travel, competition, recovery and everyday wellness routines/);
+
+  const css = fs.readFileSync("drawer-guidance.css", "utf8");
+  assert.match(css, /grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.rider-product-card\[hidden\]\s*\{\s*display: none !important/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
+test("Horse Wellness Hub connects products, routines, placement and video status", () => {
+  const script = fs.readFileSync("script.js", "utf8");
+  const css = fs.readFileSync("drawer-guidance.css", "utf8");
+  const horseSection = html.match(/<section id="horses"[\s\S]*?<\/section>\s*<section id="riders"/)?.[0] || "";
+
+  assert.match(html, /<h2>Horse Wellness Hub<\/h2>/);
+  assert.match(html, /Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place/);
+  assert.match(script, /\["aculife", "icewave"\]/);
+  assert.match(script, />FOR HORSES<\/span>/);
+
+  for (const routine of ["Before Training", "After Training", "Competition Day", "Travel", "Rest Days", "Senior Horses"]) {
+    assert.match(horseSection, new RegExp(`<h4>${routine}</h4>`));
+  }
+  assert.equal((horseSection.match(/class="routine-recommendation"/g) || []).length, 6);
+  assert.match(horseSection, /data-product-details="aculife"/);
+  assert.match(horseSection, /data-product-details="icewave"/);
+  assert.equal((horseSection.match(/data-drawer-target="placement"/g) || []).length, 2);
+  assert.equal((horseSection.match(/Coming Soon/g) || []).length, 5);
+  assert.doesNotMatch(horseSection, /href="#"/);
+
+  assert.match(script, /data-drawer-section="placement"/);
+  assert.match(script, /trigger\.dataset\.drawerTarget === "placement"/);
+  assert.match(css, /\.horse-hub-continuation/);
+});

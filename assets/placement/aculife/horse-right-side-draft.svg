@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">AcuLife · Right Side</title><desc id="description">General left/right orientation only; no fixed anatomical points. EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</desc>
+  <rect width="1200" height="900" rx="36" fill="#f5f1e8"/><rect x="32" y="32" width="1136" height="836" rx="28" fill="#fff" stroke="#d8d9d2" stroke-width="3"/>
+  <text x="70" y="92" fill="#173f32" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="2">VERIFIED TEMPORARY GUIDANCE</text>
+  <text x="70" y="150" fill="#102f26" font-family="Georgia,serif" font-size="42" font-weight="700">AcuLife · Right Side</text>
+  <text x="70" y="192" fill="#53605a" font-family="Arial,sans-serif" font-size="24">General left/right orientation only; no fixed anatomical points</text>
+  
+    <image href="../../diagram-sources/horse-clipart-cc0.svg" x="110" y="250" width="620" height="450" opacity=".82"/>
+    <rect x="730" y="280" width="380" height="260" rx="22" fill="#eef3ef"/>
+    <text x="770" y="350" fill="#173f32" font-family="Arial,sans-serif" font-size="30" font-weight="700">WHITE — RIGHT SIDE</text>
+    <text x="770" y="410" fill="#263c33" font-family="Arial,sans-serif" font-size="21">Identify the relevant area according to</text>
+    <text x="770" y="444" fill="#263c33" font-family="Arial,sans-serif" font-size="21">official instructions and professional guidance.</text>
+    <text x="770" y="500" fill="#53605a" font-family="Arial,sans-serif" font-size="18">No fixed placement marker is shown.</text>
+  <line x1="70" y1="776" x2="1130" y2="776" stroke="#d8d9d2"/>
+  <text x="70" y="820" fill="#53605a" font-family="Arial,sans-serif" font-size="18">EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</text>
+</svg>

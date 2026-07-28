@@ -1,0 +1,28 @@
+{
+  "name": "equinevital-landing-page",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server.js",
+    "preview": "node scripts/preview.js",
+    "build": "node scripts/prepare-contact-icons.js && node scripts/build.js",
+    "check:dist": "node scripts/check-dist.js",
+    "lint": "node scripts/validate.js",
+    "typecheck": "node --check shop-links.js && node --check product-data.js && node --check experiences-data.js && node --check experiences.js && node --check contact-validation.js && node --check contact-form.js && node --check script.js && node --check server.js && node --check api/contact.js && node --check scripts/build.js && node --check scripts/check-dist.js && node --check scripts/preview.js && node --check scripts/validate.js && node --check scripts/science-browser-test.js && node --check scripts/why-browser-test.js && node --check scripts/experiences-browser-test.js",
+    "test": "node --test tests/site.test.js tests/contact.test.js",
+    "test:contact": "node --test tests/contact.test.js",
+    "test:browser": "node scripts/browser-filter-test.js",
+    "test:contact-browser": "node scripts/contact-browser-test.js",
+    "test:science-browser": "node scripts/science-browser-test.js",
+    "test:why-browser": "node scripts/why-browser-test.js",
+    "test:experiences-browser": "node scripts/experiences-browser-test.js"
+  },
+  "dependencies": {
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "dotenv": "^17.4.2"
+  }
+}

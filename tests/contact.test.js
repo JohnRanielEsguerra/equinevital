@@ -1,0 +1,303 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+const { validateContact } = require("../contact-validation.js");
+const {
+  createServer, buildEmail, ExpiringStore, allowAttempt,
+  clientIp, requestProtocol
+} = require("../server.js");
+const vercelContactHandler = require("../api/contact.js");
+
+const valid = {
+  fullName: "Maria Santos",
+  email: "maria.santos@example.org",
+  phone: "+63 970 123 4567",
+  country: "Philippines",
+  visitorType: "Horse Owner",
+  helpTopic: "Product Guidance",
+  message: "I would like more information about your horse wellness products.",
+  consent: true,
+  honeypot: ""
+};
+
+function request(server, body, headers = {}) {
+  const address = server.address();
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify(body);
+    const req = http.request({
+      hostname: "127.0.0.1", port: address.port, path: "/api/contact", method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload), ...headers }
+    }, (response) => {
+      let raw = "";
+      response.on("data", (chunk) => { raw += chunk; });
+      response.on("end", () => resolve({ status: response.statusCode, body: JSON.parse(raw), headers: response.headers }));
+    });
+    req.on("error", reject);
+    req.end(payload);
+  });
+}
+
+function get(server, path = "/") {
+  const address = server.address();
+  return new Promise((resolve, reject) => {
+    http.get({ hostname: "127.0.0.1", port: address.port, path }, (response) => {
+      response.resume();
+      response.on("end", () => resolve({ status: response.statusCode, headers: response.headers }));
+    }).on("error", reject);
+  });
+}
+
+function rawRequest(server, { method = "POST", body = "", headers = {} } = {}) {
+  const address = server.address();
+  return new Promise((resolve, reject) => {
+    const req = http.request({
+      hostname: "127.0.0.1", port: address.port, path: "/api/contact", method,
+      headers
+    }, (response) => {
+      let raw = "";
+      response.on("data", (chunk) => { raw += chunk; });
+      response.on("end", () => resolve({ status: response.statusCode, body: JSON.parse(raw) }));
+    });
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+
+test("shared contact validation enforces every field purpose", () => {
+  assert.equal(validateContact(valid).valid, true);
+  for (const fullName of ["123456", "<script>alert(1)</script>", "https://example.com", "@@@@"]) {
+    assert.ok(validateContact({ ...valid, fullName }).fieldErrors.fullName);
+  }
+  for (const email of ["user", "user@", "@example.com", "user example@example.com", "example@example.com"]) {
+    assert.ok(validateContact({ ...valid, email }).fieldErrors.email);
+  }
+  for (const phone of ["+63 970 828 4526", "09708284526", "+44 20 7946 0958"]) {
+    assert.equal(validateContact({ ...valid, phone }).fieldErrors.phone, undefined);
+  }
+  for (const phone of ["abcdefg", "123", "+12345678901234567890"]) assert.ok(validateContact({ ...valid, phone }).fieldErrors.phone);
+  for (const country of ["Philippines", "United Kingdom", "Côte d’Ivoire"]) assert.equal(validateContact({ ...valid, country }).fieldErrors.country, undefined);
+  for (const country of ["12345", "https://country.example", "<script>"]) assert.ok(validateContact({ ...valid, country }).fieldErrors.country);
+  for (const message of ["", "Hi", "https://example.com", "aaaaaaaaaa", "x".repeat(2001)]) assert.ok(validateContact({ ...valid, message }).fieldErrors.message);
+  assert.ok(validateContact({ ...valid, visitorType: "Injected option" }).fieldErrors.visitorType);
+  assert.ok(validateContact({ ...valid, helpTopic: "Injected option" }).fieldErrors.helpTopic);
+  assert.ok(validateContact({ ...valid, consent: false }).fieldErrors.consent);
+  const context = {
+    product: "IceWave",
+    selectedArea: "Shoulder and upper back",
+    subject: "Placement guidance",
+    productAudience: "Riders and horses"
+  };
+  const normalized = validateContact({ ...valid, ...context });
+  assert.equal(normalized.valid, true);
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(context).map((key) => [key, normalized.value[key]])),
+    context
+  );
+  for (const key of Object.keys(context)) {
+    assert.ok(validateContact({ ...valid, [key]: "<script>alert(1)</script>" }).fieldErrors[key]);
+  }
+  assert.ok(validateContact({ ...valid, product: "x".repeat(81) }).fieldErrors.product);
+});
+
+test("email templates contain plain and escaped HTML forms", () => {
+  const contact = validateContact({ ...valid, product: "IceWave", selectedArea: "Shoulder" }).value;
+  const email = buildEmail(contact, "2026-07-27T00:00:00.000Z", "request-test-1");
+  assert.match(email.text, /Full Name:\nMaria Santos/);
+  assert.match(email.text, /Consent:\nConfirmed/);
+  assert.match(email.html, /EquineVital Website Contact Form/);
+  assert.match(email.text, /Request ID:\nrequest-test-1/);
+  assert.match(email.text, /Product:\nIceWave/);
+  assert.match(email.text, /Selected Area:\nShoulder/);
+  assert.doesNotMatch(buildEmail({ ...contact, message: "<b>unsafe</b>" }, "now").html, /<b>unsafe<\/b>/);
+});
+
+test("expiring stores remove stale entries and enforce their maximum size", () => {
+  const expiring = new ExpiringStore(2, 10);
+  expiring.set("first", [0], 5, 0);
+  assert.deepEqual(expiring.get("first", 4), [0]);
+  assert.equal(expiring.get("first", 5), undefined);
+  expiring.set("one", [], 100, 10);
+  expiring.set("two", [], 100, 10);
+  expiring.set("three", [], 100, 10);
+  assert.equal(expiring.size, 2);
+  assert.equal(expiring.get("one", 10), undefined);
+
+  const attempts = new ExpiringStore(2, 10);
+  assert.equal(allowAttempt(attempts, "visitor", 1, 5, 0), true);
+  assert.equal(allowAttempt(attempts, "visitor", 1, 5, 1), false);
+  assert.equal(allowAttempt(attempts, "visitor", 1, 5, 5), true);
+});
+
+test("forwarding headers are ignored by default and strictly parsed when trusted", () => {
+  const originalTrustProxy = process.env.TRUST_PROXY;
+  const request = {
+    headers: { "x-forwarded-for": "192.0.2.10, 198.51.100.2", "x-forwarded-proto": "https" },
+    socket: { remoteAddress: "127.0.0.1", encrypted: false }
+  };
+  delete process.env.TRUST_PROXY;
+  assert.equal(clientIp(request), "127.0.0.1");
+  assert.equal(requestProtocol(request), "http");
+  process.env.TRUST_PROXY = "true";
+  assert.equal(clientIp(request), "192.0.2.10");
+  assert.equal(requestProtocol(request), "https");
+  request.headers["x-forwarded-for"] = "not-an-ip";
+  request.headers["x-forwarded-proto"] = "javascript";
+  assert.equal(clientIp(request), "127.0.0.1");
+  assert.equal(requestProtocol(request), "http");
+  if (originalTrustProxy === undefined) delete process.env.TRUST_PROXY;
+  else process.env.TRUST_PROXY = originalTrustProxy;
+});
+
+test("contact API validates, blocks honeypots, rate limits, and checks provider acceptance", async (t) => {
+  const originalFetch = global.fetch;
+  const originalEnv = { ...process.env };
+  let providerCalls = 0;
+  let providerRequest;
+  global.fetch = async (url, options) => {
+    providerCalls += 1;
+    providerRequest = { url, options, body: JSON.parse(options.body) };
+    return { ok: true, json: async () => ({ id: "accepted_test_123" }), text: async () => "" };
+  };
+  Object.assign(process.env, {
+    EMAIL_PROVIDER_API_KEY: "test-secret",
+    CONTACT_RECIPIENT_EMAIL: "equinevitalhealth@gmail.com",
+    CONTACT_FROM_EMAIL: "EquineVital Website <contact@verified.example>",
+    EMAIL_PROVIDER_URL: "https://provider.test/emails",
+    TRUST_PROXY: "true"
+  });
+  const server = createServer().listen(0);
+  t.after(() => {
+    server.close();
+    global.fetch = originalFetch;
+    process.env = originalEnv;
+  });
+
+  const invalid = await request(server, { ...valid, email: "user@" }, { "X-Forwarded-For": "192.0.2.1" });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.body.code, "CONTACT_VALIDATION_FAILED");
+
+  const bot = await request(server, { ...valid, honeypot: "spam" }, { "X-Forwarded-For": "192.0.2.2" });
+  assert.equal(bot.status, 202);
+  assert.equal(providerCalls, 0);
+
+  const accepted = await request(server, valid, { "X-Forwarded-For": "192.0.2.3" });
+  assert.equal(accepted.status, 202);
+  assert.equal(accepted.body.ok, true);
+  assert.equal(providerCalls, 1);
+  assert.equal(providerRequest.body.to[0], "equinevitalhealth@gmail.com");
+  assert.equal(providerRequest.body.reply_to, valid.email);
+  assert.notEqual(providerRequest.body.from, valid.email);
+
+  const requiredSettings = ["CONTACT_RECIPIENT_EMAIL", "CONTACT_FROM_EMAIL", "EMAIL_PROVIDER_API_KEY"];
+  for (const [index, setting] of requiredSettings.entries()) {
+    const configuredValue = process.env[setting];
+    delete process.env[setting];
+    if (setting === "EMAIL_PROVIDER_API_KEY") delete process.env.RESEND_API_KEY;
+    const callsBeforeDisabled = providerCalls;
+    const unconfigured = await request(server, valid, { "X-Forwarded-For": `192.0.2.${4 + index}` });
+    assert.equal(unconfigured.status, 503);
+    assert.equal(unconfigured.body.code, "CONTACT_UNAVAILABLE");
+    assert.equal(unconfigured.body.message, "Online form submission is temporarily unavailable. Please use one of our other contact options.");
+    assert.equal(providerCalls, callsBeforeDisabled);
+    process.env[setting] = configuredValue;
+  }
+
+  global.fetch = async () => ({ ok: false, status: 401, text: async () => '{"message":"Invalid API key"}' });
+  process.env.NODE_ENV = "production";
+  const authRejected = await request(server, { ...valid, email: "auth@valid.example" }, { "X-Forwarded-For": "192.0.2.8" });
+  assert.equal(authRejected.status, 502);
+  assert.equal(authRejected.body.code, "CONTACT_DELIVERY_FAILED");
+
+  global.fetch = async () => ({ ok: false, text: async () => '{"message":"Sender domain is not verified"}' });
+  const senderRejected = await request(server, { ...valid, email: "sender@valid.example" }, { "X-Forwarded-For": "192.0.2.9" });
+  assert.equal(senderRejected.status, 502);
+  assert.equal(senderRejected.body.code, "CONTACT_DELIVERY_FAILED");
+  assert.ok(senderRejected.headers["content-security-policy"].includes("script-src 'self'"));
+  assert.equal(senderRejected.headers["x-frame-options"], "DENY");
+  global.fetch = async (url, options) => {
+    providerCalls += 1;
+    providerRequest = { url, options, body: JSON.parse(options.body) };
+    return { ok: true, json: async () => ({ id: "accepted_test_123" }), text: async () => "" };
+  };
+
+  for (let index = 0; index < 3; index += 1) {
+    await request(server, { ...valid, email: `rate${index}@valid.example`, message: `A meaningful rate limit enquiry number ${index}.` }, { "X-Forwarded-For": "192.0.2.10" });
+  }
+  const limited = await request(server, { ...valid, email: "rate4@valid.example", message: "A meaningful fourth rate limit enquiry." }, { "X-Forwarded-For": "192.0.2.10" });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.code, "CONTACT_RATE_LIMITED");
+});
+
+test("spoofed forwarding headers cannot bypass the default IP limit", () => {
+  const originalTrustProxy = process.env.TRUST_PROXY;
+  delete process.env.TRUST_PROXY;
+  const attempts = new ExpiringStore();
+  for (let index = 0; index < 3; index += 1) {
+    const simulatedRequest = {
+      headers: { "x-forwarded-for": `192.0.2.${20 + index}` },
+      socket: { remoteAddress: "127.0.0.1" }
+    };
+    assert.equal(allowAttempt(attempts, clientIp(simulatedRequest), 3, 1000, index), true);
+  }
+  const fourthRequest = {
+    headers: { "x-forwarded-for": "192.0.2.23" },
+    socket: { remoteAddress: "127.0.0.1" }
+  };
+  assert.equal(allowAttempt(attempts, clientIp(fourthRequest), 3, 1000, 3), false);
+  if (originalTrustProxy === undefined) delete process.env.TRUST_PROXY;
+  else process.env.TRUST_PROXY = originalTrustProxy;
+});
+
+test("static pages include the required restrictive security headers", async (t) => {
+  const server = createServer().listen(0);
+  t.after(() => server.close());
+  const response = await get(server);
+  assert.equal(response.status, 200);
+  assert.match(response.headers["content-security-policy"], /default-src 'self'/);
+  assert.match(response.headers["content-security-policy"], /script-src 'self'/);
+  assert.match(response.headers["content-security-policy"], /connect-src 'self'/);
+  assert.match(response.headers["content-security-policy"], /frame-ancestors 'none'/);
+  assert.equal(response.headers["x-content-type-options"], "nosniff");
+  assert.equal(response.headers["x-frame-options"], "DENY");
+  assert.equal(response.headers["cross-origin-opener-policy"], "same-origin");
+  assert.match(response.headers["permissions-policy"], /camera=\(\)/);
+});
+
+test("contact endpoint rejects unsupported methods, malformed JSON, and oversized bodies", async (t) => {
+  const server = createServer().listen(0);
+  t.after(() => server.close());
+
+  const method = await rawRequest(server, { method: "GET" });
+  assert.equal(method.status, 405);
+  assert.equal(method.body.code, "METHOD_NOT_ALLOWED");
+
+  const malformed = await rawRequest(server, {
+    body: "{",
+    headers: { "Content-Type": "application/json", "Content-Length": "1" }
+  });
+  assert.equal(malformed.status, 400);
+  assert.equal(malformed.body.code, "CONTACT_INVALID_JSON");
+
+  const oversized = await rawRequest(server, {
+    body: JSON.stringify({ message: "x".repeat(21 * 1024) }),
+    headers: { "Content-Type": "application/json" }
+  });
+  assert.equal(oversized.status, 413);
+  assert.equal(oversized.body.code, "CONTACT_PAYLOAD_TOO_LARGE");
+});
+
+test("static server never exposes configuration or backend source files", async (t) => {
+  const server = createServer().listen(0);
+  t.after(() => server.close());
+  for (const path of ["/.env", "/.env.example", "/server.js", "/package.json", "/api/contact.js"]) {
+    assert.equal((await get(server, path)).status, 404, `${path} must not be public`);
+  }
+});
+
+test("Vercel contact function exports a directly runnable Node handler", async (t) => {
+  const server = http.createServer(vercelContactHandler).listen(0);
+  t.after(() => server.close());
+  const response = await rawRequest(server, { method: "GET" });
+  assert.equal(response.status, 405);
+  assert.equal(response.body.code, "METHOD_NOT_ALLOWED");
+});

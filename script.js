@@ -1,0 +1,653 @@
+const body = document.body;
+const menuButton = document.querySelector(".menu-toggle");
+const mobileMenu = document.querySelector("#mobile-menu");
+const dialog = document.querySelector("#resource-dialog");
+const dialogClose = dialog.querySelector(".dialog-close");
+let dialogReturnFocus = null;
+
+document.querySelectorAll("[data-shop-product]").forEach((link) => {
+  const product = link.dataset.shopProduct;
+  const destination = shopLinks[product];
+  if (!destination) throw new Error(`Missing shop link configuration for ${product}`);
+  link.href = destination;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+});
+
+const goalShowcase = document.querySelector(".goal-showcase");
+if (goalShowcase) {
+  const goals = [
+    ["Performance", ["x39","x49"]],
+    ["Recovery", ["icewave","x39","glutathione"]],
+    ["Comfort & Mobility", ["aculife","icewave"]],
+    ["Energy & Endurance", ["energyEnhancer","cellergizeMorning"]],
+    ["Stress & Recovery", ["aeon"]],
+    ["Healthy Aging", ["x39","carnosine","glutathione"]],
+    ["Skin Wellness", ["alavida"]],
+    ["Digestive Wellness", ["sp6Complete"]],
+    ["Evening Recovery", ["cellergizeEvening"]]
+  ];
+  goalShowcase.innerHTML = goals.map(([goal, keys], index) => `<article class="goal-card">
+    <div class="goal-products goal-products-${keys.length === 1 ? "one" : keys.length === 2 ? "two" : "three"}">${keys.map((key) => {
+      const product = productDetails[key];
+      return `<figure data-audience="${product.audience}"><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"><figcaption>${product.productName}<span class="audience-label${product.audience === "horses" ? " audience-label-horse" : ""}">${product.publicBadge}</span></figcaption></figure>`;
+    }).join("")}</div>
+    <div class="goal-copy"><p class="goal-number">${String(index + 1).padStart(2,"0")} · Wellness goal</p><h3>${goal}</h3><p>Explore products associated with this wellness goal and review the current product guidance.</p><div class="shop-actions">${keys.map((key) => `<button class="text-button product-details-trigger" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${productDetails[key].productName}</button>`).join("")}</div></div>
+  </article>`).join("");
+}
+
+const ridersSection = document.querySelector("#riders");
+if (ridersSection) {
+  const riderProductKeys = ["x39","x49","energyEnhancer","icewave","aeon","glutathione","carnosine","alavida","sp6Complete","cellergizeMorning","cellergizeEvening"];
+  const riderProducts = riderProductKeys.map((drawerKey) => ({ ...productDetails[drawerKey], drawerKey }));
+  const riderFilters = {
+    all: {
+      label: "All Products",
+      title: "All Rider Products",
+      description: "Explore the complete rider wellness range for training, competition, recovery, travel and everyday routines. Start here when you want to compare every available option before choosing a specific goal.",
+      productIds: ["x39","x49","energy-enhancer","icewave","aeon","glutathione","carnosine","alavida","sp6-complete","cellergize-morning","cellergize-evening"]
+    },
+    energy: {
+      label: "Energy & Endurance",
+      title: "Energy & Endurance",
+      description: "For early mornings, long stable days and physically demanding schedules. This may suit riders preparing horses, completing yard work, training for extended periods or managing a busy competition day.",
+      productIds: ["energy-enhancer","x49","cellergize-morning"]
+    },
+    performance: {
+      label: "Performance",
+      title: "Performance",
+      description: "For active routines focused on training preparation, physical performance and consistency. This may be relevant before lessons, structured workouts, competition preparation or other demanding riding sessions.",
+      productIds: ["x39","x49","energy-enhancer"]
+    },
+    recovery: {
+      label: "Recovery & Comfort",
+      title: "Recovery & Comfort",
+      description: "For post-activity wellness, muscle comfort and general recovery after physical effort. This may be useful after riding, lifting equipment, completing stable work or spending a long day at an event.",
+      productIds: ["icewave","x39","glutathione"]
+    },
+    travel: {
+      label: "Travel & Stress",
+      title: "Travel & Stress",
+      description: "For busy travel days, changing routines and mentally demanding schedules. This may help riders preparing for transport, staying away from home, attending competitions or managing pressure around events.",
+      productIds: ["aeon","glutathione"]
+    },
+    healthyAging: {
+      label: "Healthy Aging",
+      title: "Healthy Aging",
+      description: "For long-term wellness, mobility and maintaining an active lifestyle over time. This may suit riders who continue training, working around horses and staying physically active as part of their regular routine.",
+      productIds: ["carnosine","x39","x49"]
+    },
+    daily: {
+      label: "Daily Wellness",
+      title: "Daily Wellness",
+      description: "For everyday routines beyond riding, including morning preparation, evening wellbeing, skin care and digestive wellness. This may be relevant during normal workdays, rest days or quieter periods away from competition.",
+      productIds: ["alavida","sp6-complete","cellergize-morning","cellergize-evening"]
+    }
+  };
+  ridersSection.innerHTML = `<div class="container"><div class="section-intro"><p class="eyebrow">Wellness behind the ride</p><h2>For Riders</h2><p>Supporting riders through training, travel, competition, recovery and everyday wellness routines.</p></div>
+    <div class="rider-catalog-filters" role="group" aria-label="Filter rider products by wellness goal">${Object.entries(riderFilters).map(([id,config], index) => `<button type="button" data-rider-filter="${id}" aria-pressed="${index === 0}">${config.label}</button>`).join("")}</div>
+    <div class="rider-filter-summary" aria-live="polite" aria-atomic="true"><h3 id="rider-filter-title">${riderFilters.all.title}</h3><p id="rider-filter-description">${riderFilters.all.description}</p><p id="rider-filter-status" class="rider-result-count">11 rider products shown for All Products.</p></div>
+    <p id="rider-filter-announcement" class="sr-only" role="status" aria-live="polite"></p>
+    <div class="rider-catalog-grid">${riderProducts.map((product) => `<article class="product-card rider-product-card rider-catalog-card" data-product-id="${product.id}"><div class="product-image"><span class="audience-badge audience-badge-rider">FOR RIDERS</span><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"></div><h3>${product.name}</h3><p>${product.description}</p><p><b>Purpose:</b> ${product.purpose.join(" · ")}</p><button class="text-button product-details-trigger" type="button" data-product-details="${product.drawerKey}" aria-haspopup="dialog">View ${product.productName} Details</button></article>`).join("")}</div>
+    <div id="rider-empty-state" class="rider-empty-state" hidden><p>No rider products are currently available for this wellness goal.</p><button type="button" data-rider-view-all>View All Products</button></div>
+  </div>`;
+
+  const riderFilterButtons = [...ridersSection.querySelectorAll("[data-rider-filter]")];
+  const riderCards = [...ridersSection.querySelectorAll(".rider-product-card")];
+  const riderStatus = ridersSection.querySelector("#rider-filter-status");
+  const riderTitle = ridersSection.querySelector("#rider-filter-title");
+  const riderDescription = ridersSection.querySelector("#rider-filter-description");
+  const riderAnnouncement = ridersSection.querySelector("#rider-filter-announcement");
+  const riderEmptyState = ridersSection.querySelector("#rider-empty-state");
+  function applyRiderFilter(filterId) {
+    const config = riderFilters[filterId] || riderFilters.all;
+    const allowedIds = new Set(config.productIds);
+    riderCards.forEach((card) => {
+      const isVisible = allowedIds.has(card.dataset.productId);
+      card.hidden = !isVisible;
+      card.setAttribute("aria-hidden", String(!isVisible));
+      card.querySelectorAll("a, button, input, select, textarea, [tabindex]").forEach((element) => {
+        if (!isVisible) {
+          if (!("previousTabindex" in element.dataset)) element.dataset.previousTabindex = element.getAttribute("tabindex") ?? "";
+          element.setAttribute("tabindex", "-1");
+        } else if ("previousTabindex" in element.dataset) {
+          const previous = element.dataset.previousTabindex;
+          if (previous === "") element.removeAttribute("tabindex");
+          else element.setAttribute("tabindex", previous);
+          delete element.dataset.previousTabindex;
+        }
+      });
+    });
+    riderFilterButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.riderFilter === filterId)));
+    const visibleCount = riderCards.filter((card) => !card.hidden).length;
+    const countMessage = visibleCount ? `${visibleCount} rider product${visibleCount === 1 ? "" : "s"} shown for ${config.label}.` : "No rider products are currently available for this wellness goal.";
+    riderTitle.textContent = config.title;
+    riderDescription.textContent = config.description;
+    riderStatus.textContent = countMessage;
+    riderAnnouncement.textContent = `${countMessage} ${config.title}. ${config.description}`;
+    riderEmptyState.hidden = visibleCount !== 0;
+  }
+  riderFilterButtons.forEach((button) => {
+    button.addEventListener("click", () => applyRiderFilter(button.dataset.riderFilter));
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      applyRiderFilter(button.dataset.riderFilter);
+    });
+  });
+  ridersSection.querySelector("[data-rider-view-all]").addEventListener("click", () => {
+    applyRiderFilter("all");
+    riderFilterButtons[0].focus();
+  });
+}
+
+const featuredProductsAnchor = document.querySelector(".product-audience-notice");
+if (featuredProductsAnchor) {
+  document.querySelectorAll(".product-group").forEach((group) => group.remove());
+  const groupDefinitions = [
+    ["horses", "Part 1 · Horse Wellness Products", "Discover EquineVital's two featured horse-wellness products before exploring routine and placement guidance.", ["aculife", "icewave"]]
+  ];
+  const markup = groupDefinitions.map(([audience, heading, copy, keys]) => `<section class="product-group" data-product-group="${audience}" aria-labelledby="${audience}-products-heading"><div class="product-group-heading"><h3 id="${audience}-products-heading">${heading}</h3><p>${copy}</p></div><div class="product-grid">${keys.map((key) => {
+    const product = productDetails[key];
+    const image = product.image ? `<img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy">` : '<span class="image-fallback visible">Approved product image required</span>';
+    return `<article class="product-card featured" data-product-card="${key}" data-audience="horses"><div class="product-image"><span class="audience-badge">FOR HORSES</span>${image}</div><h3>${product.name}</h3><p>${product.description}</p><p><b>Purpose:</b> ${product.purpose.join(" · ")}</p><button class="text-button product-details-trigger" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${product.productName} Details</button></article>`;
+  }).join("")}</div></section>`).join("");
+  featuredProductsAnchor.insertAdjacentHTML("beforebegin", markup);
+  document.querySelector(".subsection-heading h2").textContent = "Horse Wellness Hub";
+  document.querySelector(".subsection-heading p:last-child").textContent = "Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place.";
+  document.querySelector(".product-filters")?.remove();
+  document.querySelector("#product-filter-status")?.remove();
+}
+
+const productKeyByFilename = {
+  "aculife.webp": "aculife", "icewave.webp": "icewave", "x39.webp": "x39", "x49.webp": "x49",
+  "aeon.webp": "aeon", "glutathione.webp": "glutathione", "carnosine.webp": "carnosine",
+  "cellergize-morning.webp": "cellergizeMorning", "cellergize-evening.webp": "cellergizeEvening"
+};
+document.querySelectorAll(".goal-products figure").forEach((figure) => {
+  const filename = figure.querySelector("img")?.getAttribute("src")?.split("/").at(-1);
+  const product = productDetails[productKeyByFilename[filename]];
+  if (!product) return;
+  figure.dataset.audience = product.audience;
+  const label = figure.querySelector(".audience-label");
+  if (label) label.textContent = product.publicBadge.replace("FOR ", "For ");
+});
+
+const productDrawer = document.querySelector("#product-drawer");
+const productDrawerBackdrop = document.querySelector("#product-drawer-backdrop");
+const productDrawerContent = document.querySelector("#product-drawer-content");
+const productDrawerClose = productDrawer.querySelector(".drawer-close");
+const productDrawerShop = document.querySelector("#product-drawer-shop");
+const backgroundRegions = [...document.querySelectorAll("body > header, body > main, body > footer")];
+let productDrawerReturnFocus = null;
+let drawerTouchStartY = null;
+let activeProductKey = null;
+let activeTargetArea = null;
+
+function renderAreaGuide(product, productKey, guidance) {
+  const first = guidance.views[0];
+  const areas = guidance.targetAreas.filter((area) => area.view === first.id);
+  const isHorse = areas[0]?.audience === "horse";
+  const orientation = productKey === "aculife"
+    ? '<div class="orientation-key"><strong>TAN — LEFT SIDE</strong><strong>WHITE — RIGHT SIDE</strong></div>'
+    : "";
+  const markers = areas.map((area, index) => `<button class="area-marker" type="button" style="--x:${area.xPercent}%;--y:${area.yPercent}%" data-target-area="${area.id}" aria-label="Select ${area.label}"><span>${index + 1}</span><span class="area-tooltip">${area.label}</span></button>`).join("");
+  const areaList = areas.map((area, index) => `<li id="area-copy-${area.id}" data-area-copy="${area.id}"><button type="button" data-target-area="${area.id}"><strong>${index + 1}. ${area.label}</strong></button><p>${area.explanation}</p></li>`).join("");
+  const steps = first.steps.map((step) => `<li>${step}</li>`).join("");
+  const cautions = first.cautions.map((note) => `<li>${note}</li>`).join("");
+  const audienceNote = isHorse
+    ? "Every horse is different. The appropriate area may vary depending on the horse’s movement, workload, target region and current approved guidance. For health concerns, consult a veterinarian or qualified animal-care professional."
+    : "The appropriate product position may vary depending on the selected product, target area and current official instructions. Review the verified product guidance before use.";
+  return `<section class="product-placement area-guide" data-area-guide="${productKey}">
+    <div class="product-placement__heading"><p class="eyebrow">${guidance.guideLabel}</p><h3>${product.name}: Target Area Guidance</h3><p>Select a general area you are asking about. This does not replace current official placement instructions.</p></div>
+    <div class="placement-view-selector">${guidance.views.map((view, index) => `<button type="button" data-area-view="${view.id}" aria-pressed="${index === 0}">${view.label}</button>`).join("")}</div>
+    ${orientation}
+    <figure class="placement-visual">
+      <div class="area-visual-viewport" data-area-zoom-trigger tabindex="0" role="group" aria-label="${first.imageAlt}. Select a numbered region for guidance.">
+        <div class="area-visual-stage"><img src="${first.imageSrc}" alt="${first.imageAlt}" width="${first.imageWidth}" height="${first.imageHeight}" loading="lazy"${first.flip ? ' class="is-flipped"' : ""}>${markers}</div>
+      </div>
+      <div class="area-zoom-controls" hidden><button type="button" data-guide-zoom="in">Zoom In</button><button type="button" data-guide-zoom="out">Zoom Out</button><button type="button" data-guide-zoom="reset">Reset</button><button type="button" data-guide-zoom="close">Back to Product Details</button></div>
+      <figcaption>${first.explanation}<span class="zoom-hint">Hover to enlarge · Select a region for guidance</span></figcaption>
+    </figure>
+    <div class="selected-area" tabindex="-1"><h4>Selected area</h4><p data-selected-area>No region selected. Choose a numbered general area for a product-specific enquiry.</p></div>
+    <div class="target-area-list"><h4>General target areas</h4><ol>${areaList}</ol></div>
+    <p>${audienceNote}</p>
+    <p>For some products, the appropriate position may vary depending on the target area, muscle group, comfort concern and current approved product guidance. The highlighted regions are educational area references and are not a substitute for product-specific instructions.</p>
+    <div class="placement-steps"><h4>General application guidance</h4><ol>${steps}</ol></div>
+    <div class="placement-notes"><h4>Important cautions</h4><ul>${cautions}</ul></div>
+    <p class="drawer-note">Independent EquineVital area-of-concern illustration. Not official LifeWave artwork or an exact placement map.</p>
+    <p class="drawer-note">Information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+    <p class="sr-only" data-area-live aria-live="polite"></p>
+  </section>`;
+}
+
+function renderGuidance(product, productKey) {
+  if (product.placementArtwork) {
+    const pointsFor = (audience) => product.placementPoints.filter((point) => !audience || point.requiredBodyView === audience);
+    const pointList = (points) => points.length
+      ? `<ol class="static-point-list">${points.map((point) => `<li><strong>${point.pointName}</strong><span>${point.locationDescription}</span><small>View: ${point.requiredBodyView} · ${point.markerCoordinateStatus.replaceAll("-", " ")}</small></li>`).join("")}</ol>`
+      : "<p>No anatomical placement points apply to this preparation product.</p>";
+    const instructions = product.instructions.map((item) => `<li>${Array.isArray(item) ? item.join(" ") : item}</li>`).join("");
+    const standard = product.standardInstructions.map((item) => `<li>${item}</li>`).join("");
+    const placementBody = product.placementType === "preparation"
+      ? `<figure class="placement-visual"><button class="placement-zoom-button" type="button" aria-expanded="false" aria-label="Enlarge ${product.productName} preparation guide"><img src="${product.placementArtwork.views[0].imageSrc}" alt="${product.placementArtwork.views[0].imageAlt}" loading="lazy"></button><figcaption>${product.placementArtwork.views[0].explanation}</figcaption></figure>`
+      : product.id === "icewave"
+        ? `<div class="icewave-guides"><section><h4>IceWave for Riders</h4>${pointList(product.placementPoints.filter((point) => point.requiredBodyView === "human"))}<p class="artwork-status">Placement artwork pending approved anatomical reference.</p></section><section><h4>IceWave for Horses</h4>${pointList(product.placementPoints.filter((point) => point.requiredBodyView === "horse"))}<p>Equine placement suggestions are based on practitioner experience and may vary according to the horse, selected area and wellness routine.</p><p class="artwork-status">Placement artwork pending approved anatomical reference.</p></section></div>`
+        : `${pointList(product.placementPoints)}<p class="artwork-status">Placement artwork pending approved anatomical reference.</p>`;
+    const icewaveAudience = product.id === "icewave" ? '<div class="field"><label for="icewave-guide-audience">Choose guidance audience</label><select id="icewave-guide-audience"><option value="Rider">Rider</option><option value="Horse">Horse</option></select></div>' : "";
+    return `<section class="final-placement-reference" data-drawer-section="placement" tabindex="-1">
+      <p class="eyebrow">EquineVital Placement Reference</p>
+      <h3>${product.productName} ${product.placementType === "preparation" ? "Preparation Guide" : "Placement Reference"}</h3>
+      ${placementBody}
+      ${icewaveAudience}
+      <h4>Instructions</h4><ul>${instructions}</ul>
+      ${standard ? `<h4>Standard ${product.placementType === "horse" ? "Horse Guidance" : product.placementType === "rider-and-horse" ? "Human and Horse Guidance" : "Human Wear Instructions"}</h4><ul>${standard}</ul>` : ""}
+      <h4>Safety</h4><p>${product.safetyNotice}</p>
+      <p class="drawer-note">Reference status: ${product.referenceStatus.replaceAll("-", " ")}. Exact marker positions are not published until reviewer-approved.</p>
+      <div class="drawer-actions"><a class="button button-outline" href="${product.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button><button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About Placement</button></div>
+    </section>`;
+  }
+  const guidance = product[product.guidanceType];
+  const heading = product.guidanceType === "preparation" ? "How to Prepare and Use" : "Product Placement";
+  if (guidance?.displayMode === "authorized-static-guide" && !guidance.authorizedAssetAvailable) {
+    return `<section class="guidance-review authorized-artwork-missing">
+      <p class="eyebrow">Authorized placement artwork required</p>
+      <h3>${product.name}: Static Placement Guide</h3>
+      <p><strong>${guidance.missingArtworkMessage}</strong></p>
+      <p>Exact placement locations must be viewed through current authorized LifeWave guidance. EquineVital will display approved high-resolution front and back assets here when they are supplied through Joanna Whittaker’s Brand Partner resources or another approved LifeWave channel.</p>
+      <p class="drawer-note">No LifeWave artwork has been copied, recreated, traced or estimated.</p>
+      <div class="drawer-actions">
+        <a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a>
+        <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
+        <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
+      </div>
+    </section>`;
+  }
+  if (!guidance || !["verified", "approved"].includes(guidance.publicationStatus)) {
+    const icewaveNote = productKey === "icewave"
+      ? "<p>Verified equine placement points are not currently available for publication.</p>"
+      : "";
+    return `<section class="guidance-review">
+      <p class="eyebrow">Guidance review</p><h3>${heading}</h3>
+      <p><strong>An illustrated placement guide is being reviewed for publication.</strong></p>
+      ${icewaveNote}
+      <p>The original EquineVital educational artwork is held back until placement accuracy and marketing compliance are approved.</p>
+      <div class="drawer-actions">
+        <a class="button button-outline" href="${guidance?.sourceUrl || "#contact"}" target="_blank" rel="noopener noreferrer">View Official Product Information</a>
+        <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
+        <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
+      </div>
+    </section>`;
+  }
+
+  if (guidance.displayMode === "area-guide") return renderAreaGuide(product, productKey, guidance);
+
+  const first = guidance.views[0];
+  const steps = first.steps.map((step) => `<li>${step}</li>`).join("");
+  const cautions = first.cautions.map((note) => `<li>${note}</li>`).join("");
+  return `<section class="product-placement" data-approved-guidance="${productKey}">
+    <div class="product-placement__heading"><p class="eyebrow">Verified temporary guidance</p><h3>${product.name}: ${heading}</h3><p>Use this method summary together with the current approved product guidance.</p></div>
+    <div class="placement-view-selector">${guidance.views.map((view, index) => `<button type="button" data-placement-view="${view.id}" aria-pressed="${index === 0}">${view.label}</button>`).join("")}</div>
+    <figure class="placement-visual">
+      <button class="placement-zoom-button" type="button" data-placement-zoom aria-expanded="false" aria-label="Enlarge ${first.label}">
+        <img src="${first.imageSrc}" alt="${first.imageAlt}">
+      </button>
+      <figcaption>${first.explanation}</figcaption>
+    </figure>
+    <div class="placement-steps"><h4>Verified general application steps</h4><ol>${steps}</ol></div>
+    <div class="placement-notes"><h4>Important information</h4><ul>${cautions}</ul></div>
+    <p class="drawer-note">EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</p>
+    <p class="drawer-note">Guidance and availability may vary by country. Confirm current instructions on the official regional product page.</p>
+    <p class="drawer-note">Placement information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+  </section>`;
+}
+
+function renderProductDrawer(productKey) {
+  const product = productDetails[productKey];
+  if (!product) throw new Error(`Missing product details for ${productKey}`);
+  const audienceText = product.publicBadge || (product.audience === "horses" ? "For Horses" : "For Riders");
+  const guidanceTitle = product.placementType === "horse" ? "Horse Guidance" : product.placementType === "rider-and-horse" ? "Rider and Horse Guidance" : "Human Guidance";
+  const [imageSrc, imageWidth, imageHeight] = product.image || ["", 1, 1];
+  const facts = product.quickFacts.map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`).join("");
+  const chips = product.bestFor.map((item) => `<li>${item}</li>`).join("");
+  const faqs = product.faqs.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join("");
+  const resources = product.resources.length
+    ? product.resources.map(([label, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a></li>`).join("")
+    : "<li>Official information is currently unavailable.</li>";
+
+  activeProductKey = productKey;
+  activeTargetArea = null;
+  const contactCopy = product.guidanceType === "preparation"
+    ? "Have questions about preparation, serving directions or availability? Contact the EquineVital team."
+    : product.audience === "horses"
+      ? "Need help understanding placement for your horse? Contact the EquineVital team for the current approved guidance. For health concerns, consult your veterinarian or qualified animal-care professional."
+      : "Need help selecting a placement or understanding the current official instructions? Contact the EquineVital team.";
+
+  productDrawerContent.innerHTML = `
+    <section class="drawer-product-header">
+      <div class="drawer-product-image">${imageSrc ? `<img src="${imageSrc}" alt="${product.productName} official product packaging." width="${imageWidth}" height="${imageHeight}">` : '<span class="image-fallback visible">Approved product image required</span>'}</div>
+      <div><span class="audience-badge drawer-audience-badge${product.audience === "humans" ? " audience-badge-rider" : ""}">${audienceText}</span><h2 id="product-drawer-title">${product.name}</h2><p>${product.description}</p></div>
+    </section>
+    <section><h3>Quick Facts</h3><dl class="quick-facts">${facts}</dl><p class="drawer-note">Product positioning, descriptions and availability may vary by country.</p></section>
+    <section><h3>Overview</h3><p>${product.description}</p></section>
+    <section><h3>Best For</h3><ul class="detail-chips">${chips}</ul></section>
+    ${renderGuidance(product, productKey)}
+    <section><h3>${guidanceTitle}</h3><p>${product.guidance}</p></section>
+    <section><h3>Frequently Asked Questions</h3><div class="drawer-faqs">${faqs}</div></section>
+    <section><h3>Learn More</h3><ul class="resource-links">${resources}</ul></section>
+    <section class="drawer-contact"><h3>Questions About This Product?</h3><p>${contactCopy}</p><div class="drawer-actions"><button class="button" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Ask About This Product</button></div></section>`;
+
+  productDrawerShop.href = product.shopUrl;
+  productDrawerShop.textContent = product.shopLabel;
+  productDrawerShop.setAttribute("aria-label", `${product.shopLabel} through Joanna Whittaker’s official LifeWave store`);
+}
+
+function openProductDrawer(trigger) {
+  productDrawerReturnFocus = trigger;
+  renderProductDrawer(trigger.dataset.productDetails);
+  productDrawer.hidden = false;
+  productDrawerBackdrop.hidden = false;
+  backgroundRegions.forEach((region) => { region.inert = true; });
+  body.classList.add("drawer-open");
+  requestAnimationFrame(() => {
+    productDrawer.classList.add("is-open");
+    productDrawerBackdrop.classList.add("is-open");
+    if (trigger.dataset.drawerTarget === "placement") {
+      const placementSection = productDrawerContent.querySelector('[data-drawer-section="placement"]');
+      placementSection?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      window.setTimeout(() => placementSection?.focus({ preventScroll: true }), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
+    }
+  });
+  if (trigger.dataset.drawerTarget !== "placement") productDrawerClose.focus();
+}
+
+function closeProductDrawer({ restoreFocus = true, onClosed } = {}) {
+  if (productDrawer.hidden) return;
+  productDrawer.classList.remove("is-open");
+  productDrawerBackdrop.classList.remove("is-open");
+  backgroundRegions.forEach((region) => { region.inert = false; });
+  body.classList.remove("drawer-open");
+  const finish = () => {
+    productDrawer.hidden = true;
+    productDrawerBackdrop.hidden = true;
+    if (restoreFocus && productDrawerReturnFocus?.isConnected) productDrawerReturnFocus.focus();
+    if (onClosed) onClosed();
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+  else window.setTimeout(finish, 280);
+}
+
+document.querySelectorAll("[data-product-details]").forEach((trigger) => {
+  trigger.addEventListener("click", () => openProductDrawer(trigger));
+});
+productDrawerClose.addEventListener("click", closeProductDrawer);
+productDrawerBackdrop.addEventListener("click", closeProductDrawer);
+productDrawerContent.addEventListener("click", (event) => {
+  const staticZoomButton = event.target.closest(".placement-zoom-button");
+  if (staticZoomButton) {
+    const expanded = staticZoomButton.classList.toggle("is-expanded");
+    staticZoomButton.setAttribute("aria-expanded", String(expanded));
+    staticZoomButton.setAttribute("aria-label", `${expanded ? "Reduce" : "Enlarge"} static guidance image`);
+    return;
+  }
+  const zoomControl = event.target.closest("[data-guide-zoom]");
+  if (zoomControl) {
+    const viewport = productDrawerContent.querySelector(".area-visual-viewport");
+    const controls = productDrawerContent.querySelector(".area-zoom-controls");
+    const action = zoomControl.dataset.guideZoom;
+    let scale = Number(viewport.dataset.scale || 1);
+    if (action === "close") {
+      viewport.classList.remove("is-expanded");
+      viewport.dataset.scale = "1";
+      viewport.style.setProperty("--guide-scale", "1");
+      controls.hidden = true;
+      viewport.focus();
+    } else {
+      scale = action === "in" ? Math.min(3, scale + .5) : action === "out" ? Math.max(1, scale - .5) : 1;
+      viewport.dataset.scale = String(scale);
+      viewport.style.setProperty("--guide-scale", String(scale));
+    }
+    return;
+  }
+  const areaViewButton = event.target.closest("[data-area-view]");
+  if (areaViewButton) {
+    const product = productDetails[activeProductKey];
+    const guidance = product[product.guidanceType];
+    const view = guidance.views.find((item) => item.id === areaViewButton.dataset.areaView);
+    const areas = guidance.targetAreas.filter((area) => area.view === view.id);
+    productDrawerContent.querySelectorAll("[data-area-view]").forEach((button) => button.setAttribute("aria-pressed", String(button === areaViewButton)));
+    const stage = productDrawerContent.querySelector(".area-visual-stage");
+    stage.innerHTML = `<img src="${view.imageSrc}" alt="${view.imageAlt}" width="${view.imageWidth}" height="${view.imageHeight}" loading="lazy"${view.flip ? ' class="is-flipped"' : ""}>${areas.map((area, index) => `<button class="area-marker" type="button" style="--x:${area.xPercent}%;--y:${area.yPercent}%" data-target-area="${area.id}" aria-label="Select ${area.label}"><span>${index + 1}</span><span class="area-tooltip">${area.label}</span></button>`).join("")}`;
+    productDrawerContent.querySelector(".target-area-list ol").innerHTML = areas.map((area, index) => `<li id="area-copy-${area.id}" data-area-copy="${area.id}"><button type="button" data-target-area="${area.id}"><strong>${index + 1}. ${area.label}</strong></button><p>${area.explanation}</p></li>`).join("");
+    productDrawerContent.querySelector(".placement-visual figcaption").firstChild.textContent = view.explanation;
+    activeTargetArea = null;
+    productDrawerContent.querySelector("[data-selected-area]").textContent = "No region selected. Choose a numbered general area for a product-specific enquiry.";
+    return;
+  }
+  const areaButton = event.target.closest("[data-target-area]");
+  if (areaButton) {
+    const product = productDetails[activeProductKey];
+    const guidance = product[product.guidanceType];
+    activeTargetArea = guidance.targetAreas.find((area) => area.id === areaButton.dataset.targetArea);
+    productDrawerContent.querySelectorAll("[data-target-area]").forEach((button) => button.classList.toggle("is-active", button.dataset.targetArea === activeTargetArea.id));
+    productDrawerContent.querySelectorAll("[data-area-copy]").forEach((item) => item.classList.toggle("is-active", item.dataset.areaCopy === activeTargetArea.id));
+    productDrawerContent.querySelector("[data-selected-area]").textContent = `${activeTargetArea.label}: ${activeTargetArea.explanation} ${activeTargetArea.caution}`;
+    productDrawerContent.querySelector("[data-area-live]").textContent = `${activeTargetArea.label} selected. This is a general area reference, not an exact placement point.`;
+    productDrawerContent.querySelector(".selected-area").focus({ preventScroll: true });
+    return;
+  }
+  const viewButton = event.target.closest("[data-placement-view]");
+  if (viewButton) {
+    const product = productDetails[activeProductKey];
+    const guidance = product[product.guidanceType];
+    const view = guidance.views.find((item) => item.id === viewButton.dataset.placementView);
+    productDrawerContent.querySelectorAll("[data-placement-view]").forEach((button) => button.setAttribute("aria-pressed", String(button === viewButton)));
+    const image = productDrawerContent.querySelector(".placement-visual img");
+    const caption = productDrawerContent.querySelector(".placement-visual figcaption");
+    image.src = view.imageSrc;
+    image.alt = view.imageAlt;
+    caption.textContent = view.explanation;
+    return;
+  }
+  const contactButton = event.target.closest("[data-drawer-contact]");
+  if (!contactButton) return;
+  const productKey = contactButton.dataset.drawerContact || activeProductKey;
+  const product = productDetails[productKey];
+  const help = document.querySelector("#help");
+  const productInterest = document.querySelector("#product-interest");
+  const selectedArea = document.querySelector("#selected-area");
+  const inquirySubject = document.querySelector("#inquiry-subject");
+  const productAudience = document.querySelector("#product-audience");
+  const message = document.querySelector("#message");
+  const live = document.querySelector("#drawer-navigation-status");
+  productInterest.value = product.name;
+  productAudience.value = product.id === "icewave" ? (productDrawerContent.querySelector("#icewave-guide-audience")?.value || "Rider") : product.publicBadge;
+  selectedArea.value = activeTargetArea?.label || "";
+  inquirySubject.value = product.contact.subject;
+  help.value = product.contact.inquiryType;
+  if (!message.value.trim()) {
+    message.value = `${product.contact.subject}\n\n${product.contact.message}${product.id === "icewave" ? `\nAudience: ${productAudience.value}` : ""}`;
+  }
+  closeProductDrawer({
+    restoreFocus: false,
+    onClosed: () => {
+      document.querySelector("#contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      help.focus({ preventScroll: true });
+      live.textContent = `${product.name} selected. Contact form set to Product Guidance.`;
+    }
+  });
+});
+
+productDrawerContent.addEventListener("pointermove", (event) => {
+  const viewport = event.target.closest(".area-visual-viewport");
+  if (!viewport || event.pointerType === "touch") return;
+  const rect = viewport.getBoundingClientRect();
+  viewport.style.setProperty("--zoom-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+  viewport.style.setProperty("--zoom-y", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+});
+
+function openAreaGuideZoom(viewport) {
+  viewport.classList.add("is-expanded");
+  viewport.dataset.scale = "1.5";
+  viewport.style.setProperty("--guide-scale", "1.5");
+  productDrawerContent.querySelector(".area-zoom-controls").hidden = false;
+  productDrawerContent.querySelector('[data-guide-zoom="close"]').focus();
+}
+
+productDrawerContent.addEventListener("click", (event) => {
+  const viewport = event.target.closest("[data-area-zoom-trigger]");
+  if (viewport && !event.target.closest("[data-target-area]") && matchMedia("(hover: none)").matches) openAreaGuideZoom(viewport);
+});
+
+productDrawerContent.addEventListener("keydown", (event) => {
+  const viewport = event.target.closest("[data-area-zoom-trigger]");
+  if (viewport && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    openAreaGuideZoom(viewport);
+  }
+});
+productDrawer.querySelector(".drawer-header").addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "touch") drawerTouchStartY = event.clientY;
+});
+productDrawer.querySelector(".drawer-header").addEventListener("pointerup", (event) => {
+  if (drawerTouchStartY !== null && event.clientY - drawerTouchStartY > 80) closeProductDrawer();
+  drawerTouchStartY = null;
+});
+
+document.addEventListener("keydown", (event) => {
+  if (productDrawer.hidden) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    const expandedStaticGuide = productDrawerContent.querySelector(".placement-zoom-button.is-expanded");
+    if (expandedStaticGuide) {
+      expandedStaticGuide.classList.remove("is-expanded");
+      expandedStaticGuide.setAttribute("aria-expanded", "false");
+      expandedStaticGuide.focus();
+      return;
+    }
+    const expandedGuide = productDrawerContent.querySelector(".area-visual-viewport.is-expanded");
+    if (expandedGuide) {
+      expandedGuide.classList.remove("is-expanded");
+      expandedGuide.style.setProperty("--guide-scale", "1");
+      productDrawerContent.querySelector(".area-zoom-controls").hidden = true;
+      expandedGuide.focus();
+      return;
+    }
+    closeProductDrawer();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const focusable = [...productDrawer.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex]:not([tabindex="-1"])')];
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+function closeMenu({ restoreFocus = false } = {}) {
+  mobileMenu.hidden = true;
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.querySelector(".sr-only").textContent = "Open menu";
+  body.classList.remove("menu-open");
+  if (restoreFocus) menuButton.focus();
+}
+
+menuButton.addEventListener("click", () => {
+  const opening = mobileMenu.hidden;
+  mobileMenu.hidden = !opening;
+  menuButton.setAttribute("aria-expanded", String(opening));
+  menuButton.querySelector(".sr-only").textContent = opening ? "Close menu" : "Open menu";
+  body.classList.toggle("menu-open", opening);
+  if (opening) mobileMenu.querySelector("a").focus();
+});
+
+mobileMenu.addEventListener("click", (event) => {
+  if (event.target.closest("a")) closeMenu();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !mobileMenu.hidden) closeMenu({ restoreFocus: true });
+  if (event.key === "Tab" && !mobileMenu.hidden) {
+    const items = [...mobileMenu.querySelectorAll("a[href]")];
+    const first = items[0];
+    const last = items.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+matchMedia("(min-width: 960px)").addEventListener("change", (event) => {
+  if (event.matches && !mobileMenu.hidden) closeMenu();
+});
+
+function openResourceDialog(trigger) {
+  dialogReturnFocus = trigger;
+  dialog.showModal();
+  body.classList.add("menu-open");
+  dialogClose.focus();
+}
+
+document.querySelectorAll(".resource-trigger,.guide-trigger").forEach((trigger) => trigger.addEventListener("click", () => openResourceDialog(trigger)));
+dialogClose.addEventListener("click", () => dialog.close());
+dialog.querySelector(".dialog-contact").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener("close", () => {
+  body.classList.remove("menu-open");
+  if (dialogReturnFocus) dialogReturnFocus.focus();
+});
+
+const researchDialog = document.querySelector("#research-dialog");
+const researchDialogClose = researchDialog.querySelector(".research-dialog-close");
+let researchDialogReturnFocus = null;
+
+function openResearchDialog(trigger) {
+  researchDialogReturnFocus = trigger;
+  researchDialog.showModal();
+  body.classList.add("research-open");
+  researchDialogClose.focus();
+  const targetId = trigger.dataset.researchTarget;
+  if (targetId) {
+    requestAnimationFrame(() => {
+      const target = document.querySelector(`#${targetId}`);
+      target?.scrollIntoView({ block: "start" });
+      target?.focus({ preventScroll: true });
+    });
+  }
+}
+
+document.querySelectorAll("[data-research-open]").forEach((trigger) => {
+  trigger.addEventListener("click", () => openResearchDialog(trigger));
+});
+researchDialogClose.addEventListener("click", () => researchDialog.close());
+researchDialog.addEventListener("click", (event) => {
+  if (event.target === researchDialog) researchDialog.close();
+});
+researchDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  researchDialog.close();
+});
+researchDialog.addEventListener("close", () => {
+  body.classList.remove("research-open");
+  if (researchDialogReturnFocus?.isConnected) researchDialogReturnFocus.focus();
+});
+
+document.querySelector("#year").textContent = new Date().getFullYear();
+
+document.querySelectorAll(".product-image img").forEach((image) => {
+  image.addEventListener("error", () => image.parentElement.classList.add("image-error"));
+  if (image.complete && image.naturalWidth === 0) image.parentElement.classList.add("image-error");
+});
