@@ -2,6 +2,38 @@
 
 Accessed 27 July 2026.
 
+## Trusted Experiences photographic carousel
+
+Updated and accessed 29 July 2026. This section supersedes the earlier testimonial-artwork notes below. Commissioned illustrations and testimonial vector artwork are no longer used by public cards and are removed from the production build.
+
+All representative photographs use the Pexels License and are stored locally. They are labelled “Representative equestrian imagery” and do not depict the attributed testimonial author.
+
+- Barrel racing: Breno Cardoso, https://www.pexels.com/photo/horseback-rider-performing-barrel-racing-at-sunset-37201779/
+- Sunset competition: Breno Cardoso, https://www.pexels.com/photo/equestrian-rider-competes-in-sunset-barrel-racing-37201802/
+- Dressage: Mark Thomas, https://www.pexels.com/photo/equestrian-rider-in-outdoor-dressage-arena-31549461/
+- Equine veterinary care: Barbara Olsen, https://www.pexels.com/photo/a-person-holding-the-brown-horse-7882317/
+- Horse training: Calvin Seng, https://www.pexels.com/photo/indoor-horse-training-in-equestrian-arena-34301904/
+- Rodeo: Jean Gc, https://www.pexels.com/photo/cowboy-riding-horse-at-rodeo-17147789/
+- Stable care: Tom Fisk, https://www.pexels.com/photo/people-with-a-horse-in-stables-13154677/
+- Owner connection: Ayşenur, https://www.pexels.com/photo/horse-in-stable-petted-by-someone-10560152/
+- Horse wellness: Halise Nur Özcanlı, https://www.pexels.com/photo/close-up-of-horse-with-person-s-hand-in-stable-28644246/
+- Ranch care: RDNE Stock project, https://www.pexels.com/photo/a-woman-touching-the-horse-on-the-stable-8624642/
+
+Modifications are limited to Pexels delivery resizing plus non-destructive responsive CSS cropping, focal positioning, and gradient overlays. Full per-testimonial assignments are recorded in `data/testimonial-image-manifest.json`.
+
+## Trusted Experiences image-led carousel update
+
+Updated 29 July 2026.
+
+Every public Trusted Experiences card contains a locally hosted visual. Decorative equine artwork is explicitly identified as non-person-specific and is never presented as the named author.
+
+- Roy Cooper uses a documented public-domain 1976 publicity portrait from Wikimedia Commons. Full provenance remains recorded in `PUBLIC_TESTIMONIAL_PORTRAIT_RESEARCH.md`.
+- `barrel-racing-source.png`, `dressage-source.png`, and `veterinary-source.png` are original commissioned artwork generated for EquineVital with OpenAI image generation. They depict anonymous equestrian subjects and are not representations of testimonial authors.
+- `rodeo-motion.svg`, `horse-training.svg`, `ranch-wellness.svg`, `competition-focus.svg`, `owner-connection.svg`, and `performance-recovery.svg` are original EquineVital vector artworks.
+- CSS applies non-destructive responsive cropping, overlays, and gradients; it does not alter identities or source artwork.
+- Image source, credit, discipline, type, alternative text, and person-specific status are recorded in `data/testimonial-image-manifest.json`.
+- No artwork is assigned to more than two stories, adjacent assignments are distinct, and the first six stories use distinct imagery.
+
 ## Trusted Experiences portraits
 
 No portrait photographs are currently published in the “Trusted Experiences” section.

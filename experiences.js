@@ -2,30 +2,35 @@
   "use strict";
 
   const section = document.querySelector("#testimonials");
-  const dialog = document.querySelector("#experience-directory-dialog");
   const allData = Array.isArray(window.equineExperiences) ? window.equineExperiences : [];
   const profiles = allData.filter((item) => item.verificationStatus !== "EXCLUDED" && item.testimonialSourceVerified && item.credentialsVerified);
-  const featured = profiles.filter((item) => item.featured).sort((a, b) => a.featuredOrder - b.featuredOrder);
-  if (!section || !dialog || !profiles.length || !featured.length) return;
+  if (!section || !profiles.length) return;
 
-  const featuredRegion = section.querySelector("#experience-featured");
-  const profileNavigation = section.querySelector(".experience-carousel__profiles");
-  const position = section.querySelector("[data-experience-position]");
-  const previous = section.querySelector("[data-experience-previous]");
-  const next = section.querySelector("[data-experience-next]");
-  const openButton = section.querySelector("[data-experience-directory-open]");
-  const closeButton = dialog.querySelector(".experience-directory__close");
-  const filterRegion = dialog.querySelector(".experience-filters");
-  const search = dialog.querySelector("#experience-search");
-  const directoryGrid = dialog.querySelector("#experience-grid");
-  const status = dialog.querySelector("#experience-status");
   const filters = [
-    ["all", "All"], ["champions", "Champions"], ["riders", "Riders"],
-    ["trainers", "Trainers"], ["veterinarians", "Veterinarians"], ["owners", "Horse Owners"]
+    ["all", "All"],
+    ["owners", "Horse Owners"],
+    ["riders", "Professional Riders"],
+    ["veterinarians", "Veterinarians"],
+    ["trainers", "Trainers"],
+    ["champions", "Champions"],
+    ["aculife", "AcuLife"]
   ];
-  let current = 0;
+  const filterRegion = section.querySelector(".experience-filters");
+  const search = section.querySelector("#experience-search");
+  const viewport = section.querySelector("#experience-grid");
+  const track = viewport.querySelector(".experience-carousel__track");
+  const status = section.querySelector("#experience-status");
+  const previous = section.querySelector(".experience-carousel__previous");
+  const next = section.querySelector(".experience-carousel__next");
+  const pagination = section.querySelector(".experience-carousel__pagination");
+  const position = section.querySelector(".experience-carousel__position");
+  const clear = section.querySelector(".experience-clear");
+  const dialog = section.querySelector("#experience-dialog");
   let activeFilter = "all";
-  let returnFocus = null;
+  let results = profiles.slice();
+  let activeIndex = 0;
+  let pointerStart = null;
+  let lastTrigger = null;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -34,126 +39,145 @@
     return node;
   }
 
-  function initials(name) {
-    return name.replace(/,.*$/, "").split(/\s+/).filter((part) => /^[A-Za-z]/.test(part)).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  function publicMeta(item) {
+    return [item.country.startsWith("Country not stated") ? "" : item.country, item.discipline].filter(Boolean).join(" · ");
   }
 
-  function createIdentity(item, compact = false) {
-    if (item.imageVerified === true && item.imageUrl) {
-      const figure = element("figure", compact ? "experience-identity experience-identity--compact" : "experience-identity");
-      const image = document.createElement("img");
-      image.src = item.imageUrl;
-      image.alt = item.imageAlt;
-      image.loading = compact ? "lazy" : "eager";
-      image.decoding = "async";
-      figure.append(image);
-      if (item.imageCredit) figure.append(element("figcaption", "experience-image-credit", item.imageCredit));
-      return figure;
+  function createSlide(item, index) {
+    const article = element("article", "experience-slide");
+    article.dataset.id = item.id;
+    article.setAttribute("aria-roledescription", "slide");
+    article.setAttribute("aria-label", `${index + 1} of ${results.length}: ${item.name}`);
+    article.tabIndex = -1;
+
+    const media = element("figure", "experience-slide__media");
+    const image = document.createElement("img");
+    image.src = item.image.src;
+    if (item.image.srcset) image.srcset = item.image.srcset;
+    image.sizes = "(max-width: 767px) 88vw, (max-width: 1199px) 62vw, 720px";
+    image.alt = item.image.alt;
+    image.style.objectPosition = item.image.focalPosition;
+    image.width = item.image.isPersonSpecific ? 400 : 1200;
+    image.height = item.image.isPersonSpecific ? 400 : 800;
+    image.loading = index < 2 ? "eager" : "lazy";
+    image.decoding = "async";
+    media.append(image);
+
+    const content = element("div", "experience-slide__content");
+    const imageLabel = element("p", "experience-slide__image-label", item.image.isPersonSpecific ? "Verified author photograph" : "Representative equestrian imagery");
+    const identity = element("header", "experience-slide__identity");
+    identity.append(
+      element("h3", "experience-slide__name", item.name),
+      element("p", "experience-slide__role", item.credentials),
+      element("p", "experience-slide__meta", publicMeta(item))
+    );
+    const quote = element("blockquote", "experience-slide__quote", item.summary);
+    const badges = element("div", "experience-card__badges");
+    item.products.forEach((product) => badges.append(element("span", "experience-card__badge", product)));
+    const actions = element("div", "experience-slide__actions");
+    const read = element("button", "experience-slide__read", "Read full experience");
+    read.type = "button";
+    read.addEventListener("click", () => openDialog(item, read));
+    const source = element("a", "experience-slide__source", "Original source ↗");
+    source.href = item.originalSourceUrl;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.setAttribute("aria-label", `Read the original public source for ${item.name} in a new tab`);
+    actions.append(read, source);
+    content.append(imageLabel, identity, quote, badges, actions);
+    article.append(media, element("div", "experience-slide__overlay"), content);
+    article.addEventListener("click", (event) => {
+      if (!event.target.closest("a,button")) goTo(results.findIndex((profile) => profile.id === item.id), true);
+    });
+    return article;
+  }
+
+  function openDialog(item, trigger) {
+    lastTrigger = trigger;
+    dialog.querySelector("#experience-dialog-title").textContent = item.name;
+    dialog.querySelector(".experience-dialog__role").textContent = `${item.credentials}${publicMeta(item) ? ` · ${publicMeta(item)}` : ""}`;
+    dialog.querySelector(".experience-dialog__quote").textContent = item.summary;
+    const badges = dialog.querySelector(".experience-dialog__badges");
+    badges.replaceChildren();
+    item.products.forEach((product) => badges.append(element("span", "experience-card__badge", product)));
+    const source = dialog.querySelector(".experience-dialog__source");
+    source.href = item.originalSourceUrl;
+    source.setAttribute("aria-label", `Read the original public source for ${item.name} in a new tab`);
+    document.body.classList.add("experiences-open");
+    dialog.showModal();
+    dialog.querySelector(".experience-dialog__close").focus();
+  }
+
+  function closeDialog() {
+    if (!dialog.open) return;
+    dialog.close();
+    document.body.classList.remove("experiences-open");
+    lastTrigger?.focus();
+  }
+
+  function render() {
+    track.replaceChildren();
+    pagination.replaceChildren();
+    if (!results.length) {
+      const empty = element("div", "experience-empty");
+      empty.append(element("h3", "", "No matching experiences"), element("p", "", "Try another search or clear the filters to browse every story."));
+      track.append(empty);
+      position.textContent = "No results";
+      previous.disabled = true;
+      next.disabled = true;
+      viewport.style.setProperty("--active-index", "0");
+      return;
     }
-    const placeholder = element("div", compact ? "experience-placeholder experience-placeholder--compact" : "experience-placeholder");
-    placeholder.setAttribute("role", "img");
-    placeholder.setAttribute("aria-label", item.imageAlt);
-    placeholder.append(
-      element("span", "experience-placeholder__initials", initials(item.name)),
-      element("span", "experience-placeholder__discipline", item.discipline),
-      element("span", "experience-placeholder__notice", "Portrait not published")
-    );
-    return placeholder;
-  }
-
-  function addBadges(parent, products) {
-    const group = element("div", "experience-card__badges");
-    products.forEach((product) => group.append(element("span", "experience-card__badge", product)));
-    parent.append(group);
-  }
-
-  function sourceLink(item, className = "experience-card__source") {
-    const link = element("a", className, "Read Original Source →");
-    link.href = item.originalSourceUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label", `Read the original public source for ${item.name} in a new tab`);
-    return link;
-  }
-
-  function sourceType(item) {
-    if (item.sourceLabel.includes("endorsement")) return "Manufacturer-hosted endorsement — summarised";
-    if (item.sourceLabel.includes("catalogue")) return "Official LifeWave catalogue testimonial — summarised";
-    return "Manufacturer-hosted testimonial — summarised";
-  }
-
-  function renderFeatured() {
-    const item = featured[current];
-    featuredRegion.replaceChildren();
-    const article = element("article", "experience-featured__card");
-    article.setAttribute("aria-label", `${item.name}, featured experience`);
-    const content = element("div", "experience-featured__content");
-    content.append(
-      element("p", "experience-featured__source-type", sourceType(item)),
-      element("h3", "experience-featured__name", item.name),
-      element("p", "experience-featured__credentials", item.credentials),
-      element("p", "experience-featured__meta", `${item.country} · ${item.discipline}`)
-    );
-    const summary = element("p", "experience-featured__summary", item.featuredSummary);
-    content.append(summary);
-    addBadges(content, item.products);
-    content.append(sourceLink(item, "experience-featured__source"));
-    article.append(createIdentity(item), content);
-    featuredRegion.append(article);
-    position.textContent = `${current + 1} of ${featured.length}`;
-    [...profileNavigation.children].forEach((button, index) => {
-      button.setAttribute("aria-pressed", String(index === current));
-      button.setAttribute("aria-label", `${featured[index].name}, testimonial ${index + 1} of ${featured.length}`);
+    results.forEach((item, index) => {
+      track.append(createSlide(item, index));
+      const dot = element("button", "experience-carousel__dot");
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show testimonial ${index + 1}: ${item.name}`);
+      dot.setAttribute("aria-current", String(index === activeIndex));
+      dot.addEventListener("click", () => goTo(index, true));
+      pagination.append(dot);
     });
+    goTo(Math.min(activeIndex, results.length - 1), false);
   }
 
-  featured.forEach((item, index) => {
-    const button = element("button", "experience-profile-button", initials(item.name));
-    button.type = "button";
-    button.title = item.name;
-    button.addEventListener("click", () => {
-      current = index;
-      renderFeatured();
+  function goTo(index, focusSlide) {
+    if (!results.length) return;
+    activeIndex = Math.max(0, Math.min(index, results.length - 1));
+    viewport.style.setProperty("--active-index", String(activeIndex));
+    [...track.children].forEach((slide, slideIndex) => {
+      const active = slideIndex === activeIndex;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+      slide.tabIndex = active ? 0 : -1;
     });
-    profileNavigation.append(button);
-  });
-  previous.addEventListener("click", () => {
-    current = (current - 1 + featured.length) % featured.length;
-    renderFeatured();
-  });
-  next.addEventListener("click", () => {
-    current = (current + 1) % featured.length;
-    renderFeatured();
-  });
+    [...pagination.children].forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeIndex)));
+    previous.disabled = activeIndex === 0;
+    next.disabled = activeIndex === results.length - 1;
+    position.textContent = `${activeIndex + 1} / ${results.length}`;
+    requestAnimationFrame(() => {
+      const slide = track.children[activeIndex];
+      if (!slide) return;
+      const desired = slide.offsetLeft - (viewport.clientWidth - slide.clientWidth) / 2;
+      const maximum = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      track.style.transform = `translate3d(${-Math.max(0, Math.min(desired, maximum))}px, 0, 0)`;
+    });
+    if (focusSlide) track.children[activeIndex]?.focus({ preventScroll: true });
+  }
 
-  function createDirectoryCard(item) {
-    const card = element("article", "experience-directory-card");
-    card.dataset.categories = item.categories.join(" ");
-    card.dataset.search = [item.name, item.credentials, item.country, item.discipline].join(" ").toLocaleLowerCase();
-    const identityRow = element("div", "experience-directory-card__identity");
-    const copy = element("div", "experience-directory-card__identity-copy");
-    copy.append(
-      element("h3", "experience-directory-card__name", item.name),
-      element("p", "experience-directory-card__credentials", item.credentials),
-      element("p", "experience-directory-card__discipline", `${item.country} · ${item.discipline}`)
-    );
-    identityRow.append(createIdentity(item, true), copy);
-    const summary = element("p", "experience-directory-card__summary", item.summary);
-    summary.id = `experience-summary-${item.id}`;
-    const expand = element("button", "experience-directory-card__expand", "Read full summary");
-    expand.type = "button";
-    expand.setAttribute("aria-expanded", "false");
-    expand.setAttribute("aria-controls", summary.id);
-    expand.addEventListener("click", () => {
-      const expanded = expand.getAttribute("aria-expanded") === "true";
-      expand.setAttribute("aria-expanded", String(!expanded));
-      expand.textContent = expanded ? "Read full summary" : "Show less";
-      card.classList.toggle("is-expanded", !expanded);
+  function applyFilters() {
+    const query = search.value.trim().toLocaleLowerCase();
+    results = profiles.filter((item) => {
+      const categoryMatch = activeFilter === "all" ||
+        item.categories.includes(activeFilter) ||
+        (activeFilter === "aculife" && item.products.includes("AcuLife"));
+      const haystack = [item.name, item.credentials, item.country, item.discipline, item.products.join(" ")].join(" ").toLocaleLowerCase();
+      return categoryMatch && (!query || haystack.includes(query));
     });
-    card.append(identityRow, summary, expand);
-    addBadges(card, item.products);
-    card.append(sourceLink(item));
-    return card;
+    activeIndex = 0;
+    const filterLabel = filters.find(([id]) => id === activeFilter)?.[1] || "All";
+    status.textContent = `${results.length} experience${results.length === 1 ? "" : "s"} available for ${filterLabel}${query ? ` matching “${search.value.trim()}”` : ""}.`;
+    clear.hidden = activeFilter === "all" && !query;
+    render();
   }
 
   filters.forEach(([id, label], index) => {
@@ -168,42 +192,37 @@
     });
     filterRegion.append(button);
   });
-  profiles.forEach((item) => directoryGrid.append(createDirectoryCard(item)));
-  const cards = [...directoryGrid.children];
 
-  function applyFilters() {
-    const query = search.value.trim().toLocaleLowerCase();
-    let visible = 0;
-    cards.forEach((card) => {
-      const categoryMatch = activeFilter === "all" || card.dataset.categories.split(" ").includes(activeFilter);
-      const searchMatch = !query || card.dataset.search.includes(query);
-      card.hidden = !(categoryMatch && searchMatch);
-      if (!card.hidden) visible += 1;
-    });
-    const filterLabel = filters.find(([id]) => id === activeFilter)?.[1] || "All";
-    status.textContent = `${visible} experience${visible === 1 ? "" : "s"} shown for ${filterLabel}${query ? ` matching “${search.value.trim()}”` : ""}.`;
-  }
+  previous.addEventListener("click", () => goTo(activeIndex - 1, true));
+  next.addEventListener("click", () => goTo(activeIndex + 1, true));
+  viewport.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") { event.preventDefault(); goTo(activeIndex - 1, true); }
+    if (event.key === "ArrowRight") { event.preventDefault(); goTo(activeIndex + 1, true); }
+    if (event.key === "Home") { event.preventDefault(); goTo(0, true); }
+    if (event.key === "End") { event.preventDefault(); goTo(results.length - 1, true); }
+  });
+  viewport.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("a,button")) return;
+    pointerStart = { x: event.clientX, id: event.pointerId };
+  });
+  viewport.addEventListener("pointerup", (event) => {
+    if (!pointerStart || pointerStart.id !== event.pointerId) return;
+    const distance = event.clientX - pointerStart.x;
+    pointerStart = null;
+    if (Math.abs(distance) > 45) goTo(activeIndex + (distance < 0 ? 1 : -1), true);
+  });
+  viewport.addEventListener("pointercancel", () => { pointerStart = null; });
   search.addEventListener("input", applyFilters);
-
-  openButton.addEventListener("click", () => {
-    returnFocus = openButton;
-    dialog.showModal();
-    document.body.classList.add("experiences-open");
-    closeButton.focus();
+  clear.addEventListener("click", () => {
+    activeFilter = "all";
+    search.value = "";
+    [...filterRegion.children].forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.experienceFilter === "all")));
+    applyFilters();
+    filterRegion.querySelector('[data-experience-filter="all"]').focus();
   });
-  closeButton.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    dialog.close();
-  });
-  dialog.addEventListener("close", () => {
-    document.body.classList.remove("experiences-open");
-    if (returnFocus?.isConnected) returnFocus.focus();
-  });
-
-  renderFeatured();
+  dialog.querySelector(".experience-dialog__close").addEventListener("click", closeDialog);
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(); });
+  dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeDialog(); });
+  window.addEventListener("resize", () => goTo(activeIndex, false), { passive: true });
   applyFilters();
 })();

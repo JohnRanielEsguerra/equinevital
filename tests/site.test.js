@@ -55,10 +55,18 @@ test("trusted experiences are sourced, separated from research, and claim-limite
   assert.ok(experiences.every((item) => item.summary.split(/\s+/).length >= 35));
   assert.ok(experiences.every((item) => item.summary.split(/\s+/).length <= 75));
   assert.ok(experiences.every((item) => typeof item.credentials === "string"));
-  assert.ok(experiences.every((item) => item.imageVerified === false));
-  assert.ok(experiences.every((item) => item.imageUrl === ""));
-  assert.ok(experiences.every((item) => item.imageAlt.includes("no portrait is published")));
-  assert.ok(experiences.every((item) => item.imageLicence.includes("No identity-verified image")));
+  const publicExperiences = experiences.filter((item) => item.verificationStatus !== "EXCLUDED");
+  assert.ok(publicExperiences.every((item) => item.imageVerified && item.image?.src));
+  assert.ok(publicExperiences.every((item) => !/^https?:/.test(item.image.src)));
+  assert.ok(publicExperiences.every((item) => typeof item.image.isPersonSpecific === "boolean"));
+  const personSpecific = publicExperiences.filter((item) => item.image.isPersonSpecific);
+  assert.equal(personSpecific.length, 1);
+  assert.equal(personSpecific[0].id, "roy-cooper");
+  assert.match(personSpecific[0].imageUrl, /^assets\/images\/testimonials\/people\/roy-cooper-\d+\.webp$/);
+  assert.equal(personSpecific[0].photoIdentityVerified, true);
+  assert.equal(personSpecific[0].photoReuseAuthorised, true);
+  assert.match(personSpecific[0].imageLicence, /public domain/i);
+  assert.ok(publicExperiences.filter((item) => !item.image.isPersonSpecific).every((item) => !/portrait of/i.test(item.image.alt)));
   assert.equal(experiences.filter((item) => item.verificationStatus === "EXCLUDED").length, 3);
   assert.equal(experiences.filter((item) => item.featured && item.verificationStatus !== "EXCLUDED").length, 8);
   assert.doesNotMatch(source, /clinically proven|guaranteed|veterinarian approved|trusted by thousands/i);
@@ -144,6 +152,19 @@ test("hero uses the local editorial image with priority loading", () => {
   assert.match(html, /rel="preload" as="image" href="assets\/hero\/equinevital-editorial-hero\.png"/);
   assert.match(html, /<img src="assets\/hero\/equinevital-editorial-hero\.png"[^>]+width="1672" height="941" fetchpriority="high">/);
   assert.doesNotMatch(html, /Approved competition imagery required/);
+});
+
+test("official EquineVital logo is used consistently in branding and metadata", () => {
+  for (const file of ["equinevital-logo-full.png", "equinevital-logo-full.webp", "equinevital-logo-header.png", "equinevital-logo-header.webp", "equinevital-logo-mark.png"]) {
+    assert.ok(fs.existsSync(`assets/images/brand/${file}`), file);
+  }
+  assert.match(html, /class="site-brand__logo"[^>]+equinevital-logo-header\.webp/);
+  assert.match(html, /class="footer-brand__logo"[^>]+equinevital-logo-full\.webp/);
+  assert.match(html, /property="og:image" content="assets\/images\/brand\/equinevital-logo-full\.png"/);
+  assert.match(html, /name="twitter:image" content="assets\/images\/brand\/equinevital-logo-full\.png"/);
+  assert.match(html, /"logo": "assets\/images\/brand\/equinevital-logo-full\.png"/);
+  assert.doesNotMatch(html, /src="assets\/images\/brand\/equinevital-logo\.jpeg"/);
+  assert.doesNotMatch(html, /class="brand-mark"/);
 });
 
 test("all shop buttons use the central Joanna Whittaker configuration", () => {

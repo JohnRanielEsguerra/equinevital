@@ -27,8 +27,7 @@ const SECURITY_HEADERS = Object.freeze({
     "form-action 'self'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
-    "object-src 'none'",
-    "upgrade-insecure-requests"
+    "object-src 'none'"
   ].join("; "),
   "Cross-Origin-Opener-Policy": "same-origin",
   "Referrer-Policy": "strict-origin-when-cross-origin",

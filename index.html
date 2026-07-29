@@ -4,7 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="EquineVital Horse Health — proactive wellness guidance for horses and riders.">
+  <meta property="og:site_name" content="EquineVital Horse Health">
+  <meta property="og:title" content="EquineVital Horse Health | Proactive Wellness for Horses & Riders">
+  <meta property="og:description" content="Proactive wellness guidance for horses and riders.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/brand/equinevital-logo-full.png">
+  <meta property="og:image:alt" content="EquineVital Horse Health official logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="EquineVital Horse Health">
+  <meta name="twitter:image" content="assets/images/brand/equinevital-logo-full.png">
+  <meta name="twitter:image:alt" content="EquineVital Horse Health official logo">
   <title>EquineVital Horse Health | Proactive Wellness for Horses & Riders</title>
+  <link rel="icon" type="image/png" href="assets/images/brand/equinevital-logo-mark.png">
   <link rel="preload" as="image" href="assets/hero/equinevital-editorial-hero.png" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="drawer-guidance.css">
@@ -15,33 +26,90 @@
   <script defer src="script.js"></script>
   <script defer src="experiences.js"></script>
   <script defer src="contact-form.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "EquineVital Horse Health",
+      "logo": "assets/images/brand/equinevital-logo-full.png",
+      "image": "assets/images/brand/equinevital-logo-full.png"
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="nav-wrap">
-      <a class="brand" href="#home" aria-label="EquineVital Horse Health home">
-        <span class="brand-mark" aria-hidden="true">EV</span><span>EquineVital<small>Horse Health</small></span>
+      <a class="brand site-brand" href="#home" aria-label="EquineVital Horse Health home">
+        <img class="site-brand__logo" src="assets/images/brand/equinevital-logo-header.webp" alt="EquineVital Horse Health" width="974" height="639" decoding="async" fetchpriority="high">
       </a>
       <nav class="desktop-nav" aria-label="Primary">
-        <a href="#home">Home</a><a href="#challenges">Solutions</a><a href="#products">Products</a>
-        <a href="#horses">For Horses</a><a href="#riders">For Riders</a><a href="#partner">Partner</a>
-        <a href="#science">Science</a><a href="#contact">Contact</a>
+        <a href="#home" data-nav-section="home">Home</a>
+        <div class="nav-disclosure">
+          <button class="nav-disclosure__toggle" type="button" aria-expanded="false" aria-controls="desktop-solutions" aria-haspopup="true">Solutions <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div class="nav-disclosure__panel" id="desktop-solutions" aria-label="Solutions">
+            <a href="#horses" data-nav-section="horses">For Horses</a>
+            <a href="#riders" data-nav-section="riders">For Riders</a>
+            <a href="#resources" data-nav-section="resources">Guidance and Support</a>
+          </div>
+        </div>
+        <div class="nav-disclosure">
+          <button class="nav-disclosure__toggle" type="button" aria-expanded="false" aria-controls="desktop-products" aria-haspopup="true">Products <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div class="nav-disclosure__panel" id="desktop-products" aria-label="Products">
+            <a href="#products" data-nav-section="products">All Products</a>
+            <a href="#horse-products" data-nav-section="horse-products">Horse Products</a>
+            <a href="#rider-products" data-nav-section="rider-products">Rider Products</a>
+          </div>
+        </div>
+        <div class="nav-disclosure">
+          <button class="nav-disclosure__toggle" type="button" aria-expanded="false" aria-controls="desktop-learn" aria-haspopup="true">Learn <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div class="nav-disclosure__panel nav-disclosure__panel--end" id="desktop-learn" aria-label="Learn">
+            <a href="#science" data-nav-section="science">Science and Research</a>
+            <a href="#testimonials" data-nav-section="testimonials">Trusted Experiences</a>
+            <a href="#faq" data-nav-section="faq">Frequently Asked Questions</a>
+          </div>
+        </div>
+        <a href="#partner" data-nav-section="partner">Partner</a>
+        <a href="#contact" data-nav-section="contact">Contact</a>
       </nav>
       <a class="button button-small shop-link" href="https://lifewave.com/joannawhittaker/store/products" data-shop-product="storefront" target="_blank" rel="noopener noreferrer" aria-label="Shop LifeWave products through Joanna Whittaker’s official store">Shop Now</a>
       <button class="menu-toggle" type="button" aria-controls="mobile-menu" aria-expanded="false"><span class="sr-only">Open menu</span><span></span><span></span><span></span></button>
     </div>
     <div id="mobile-menu" class="mobile-menu" hidden>
       <nav aria-label="Mobile">
-        <a href="#home">Home</a><a href="#challenges">Solutions</a><a href="#products">Products</a>
-        <a href="#horses">For Horses</a><a href="#riders">For Riders</a><a href="#partner">Partner</a>
-        <a href="#science">Science</a><a href="#contact">Contact</a>
+        <a href="#home" data-nav-section="home">Home</a>
+        <div class="mobile-disclosure">
+          <button type="button" aria-expanded="false" aria-controls="mobile-solutions">Solutions <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div id="mobile-solutions" class="mobile-disclosure__panel" hidden>
+            <a href="#horses" data-nav-section="horses">For Horses</a>
+            <a href="#riders" data-nav-section="riders">For Riders</a>
+            <a href="#resources" data-nav-section="resources">Guidance and Support</a>
+          </div>
+        </div>
+        <div class="mobile-disclosure">
+          <button type="button" aria-expanded="false" aria-controls="mobile-products">Products <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div id="mobile-products" class="mobile-disclosure__panel" hidden>
+            <a href="#products" data-nav-section="products">All Products</a>
+            <a href="#horse-products" data-nav-section="horse-products">Horse Products</a>
+            <a href="#rider-products" data-nav-section="rider-products">Rider Products</a>
+          </div>
+        </div>
+        <div class="mobile-disclosure">
+          <button type="button" aria-expanded="false" aria-controls="mobile-learn">Learn <svg class="nav-chevron" aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5"/></svg></button>
+          <div id="mobile-learn" class="mobile-disclosure__panel" hidden>
+            <a href="#science" data-nav-section="science">Science and Research</a>
+            <a href="#testimonials" data-nav-section="testimonials">Trusted Experiences</a>
+            <a href="#faq" data-nav-section="faq">Frequently Asked Questions</a>
+          </div>
+        </div>
+        <a href="#partner" data-nav-section="partner">Partner</a>
+        <a href="#contact" data-nav-section="contact">Contact</a>
         <a class="button" href="https://lifewave.com/joannawhittaker/store/products" data-shop-product="storefront" target="_blank" rel="noopener noreferrer" aria-label="Shop LifeWave products through Joanna Whittaker’s official store">Shop Now</a>
       </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section id="home" class="hero">
       <div class="hero-media">
         <img src="assets/hero/equinevital-editorial-hero.png" alt="Professional show-jumping rider resting a hand on a calm competition horse after their performance" width="1672" height="941" fetchpriority="high">
@@ -199,7 +267,7 @@
             <div class="goal-copy"><p class="goal-number">06 · Rider-focused</p><h3>Rider Wellness</h3><p>For supportive morning, active-day and evening routines.</p><div class="shop-actions"><a href="https://lifewave.com/joannawhittaker/store/products" data-shop-product="cellergizeMorning" target="_blank" rel="noopener noreferrer" aria-label="Shop LifeWave Cellergize Morning through Joanna Whittaker’s official store">Shop Morning</a><a href="https://lifewave.com/joannawhittaker/store/products" data-shop-product="cellergizeEvening" target="_blank" rel="noopener noreferrer" aria-label="Shop LifeWave Cellergize Evening through Joanna Whittaker’s official store">Shop Evening</a></div></div>
           </article>
         </div>
-        <div class="subsection-heading horse-hub-heading"><p class="eyebrow">Featured Range</p><h2>Horse Wellness Hub</h2><p>Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place.</p></div>
+        <div id="horse-products" class="subsection-heading horse-hub-heading"><p class="eyebrow">Featured Range</p><h2>Horse Wellness Hub</h2><p>Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place.</p></div>
         <div class="product-filters" role="group" aria-label="Product filters"><button type="button" data-product-filter="all" aria-pressed="true">All Products</button><button type="button" data-product-filter="horses" aria-pressed="false">Horses Only</button><button type="button" data-product-filter="riders" aria-pressed="false">For Riders</button></div>
         <p id="product-filter-status" class="sr-only" aria-live="polite">Loading products.</p>        <p class="disclaimer product-audience-notice">Product use, positioning and availability may vary by country. Products shown for riders should not automatically be interpreted as approved for equine use.</p>
         <p class="disclaimer" id="shop-note">Product availability, intended use and approved descriptions may vary by region. Always follow official product instructions and applicable local guidance. Shopping links open Joanna Whittaker’s official LifeWave storefront; the catalogue may ask you to confirm your country.</p>
@@ -223,6 +291,7 @@
     </section>
 
     <section id="riders" class="section">
+      <span id="rider-products" class="section-anchor" aria-hidden="true"></span>
       <div class="container"><div class="section-intro"><p class="eyebrow">Wellness behind the ride</p><h2>For Riders</h2><p>Supporting riders through training, travel, competition, recovery and everyday wellness routines.</p></div><noscript><p>Enable JavaScript to explore rider wellness product recommendations and product details.</p></noscript></div>
     </section>
     <section id="resources" class="section section-tint">
@@ -271,46 +340,50 @@
       <div class="trusted-experiences__inner">
         <header class="trusted-experiences__header">
           <p class="eyebrow">Trusted Experiences</p>
-          <h2 id="trusted-experiences-title">Trusted by Professionals Across the Equine Community</h2>
-          <p class="trusted-experiences__intro">Explore publicly shared experiences from riders, trainers, horse owners and equine professionals who have discussed incorporating LifeWave or AcuLife products into their routines.</p>
+          <h2 id="trusted-experiences-title">Equine Experiences, Clearly Attributed</h2>
+          <p class="trusted-experiences__intro">Explore carefully edited summaries of publicly shared experiences from riders, trainers, horse owners and equine professionals who have discussed incorporating LifeWave or AcuLife products into their routines.</p>
           <p class="trusted-experiences__clarification">Personal experiences are presented separately from scientific research and do not guarantee similar outcomes.</p>
         </header>
-        <div class="experience-carousel" aria-roledescription="carousel" aria-label="Featured equine-community experiences">
-          <div id="experience-featured" class="experience-featured" aria-live="polite"></div>
-          <div class="experience-carousel__controls">
-            <button class="experience-carousel__arrow" type="button" data-experience-previous aria-label="Previous testimonial">←</button>
-            <p class="experience-carousel__position" data-experience-position></p>
-            <button class="experience-carousel__arrow" type="button" data-experience-next aria-label="Next testimonial">→</button>
+        <div class="experience-browser" aria-label="Browse trusted experiences">
+          <div class="experience-browser__tools">
+            <div>
+              <p class="experience-browser__label">Filter customer stories</p>
+              <div class="experience-filters" role="group" aria-label="Filter experiences by category"></div>
+            </div>
+            <div class="experience-search">
+              <label for="experience-search">Search experiences</label>
+              <input id="experience-search" type="search" autocomplete="off" placeholder="Search by name, role, country or discipline">
+            </div>
           </div>
-          <div class="experience-carousel__profiles" role="group" aria-label="Choose a featured profile"></div>
-          <button class="button experience-directory-open" type="button" data-experience-directory-open>View All Experiences</button>
+          <p id="experience-status" class="experience-status" role="status" aria-live="polite"></p>
+          <div class="experience-carousel" role="region" aria-label="Trusted experience stories" aria-roledescription="carousel">
+            <div id="experience-grid" class="experience-carousel__viewport" tabindex="0" aria-label="Use left and right arrow keys to browse stories">
+              <div class="experience-carousel__track"></div>
+            </div>
+            <div class="experience-carousel__navigation">
+              <button class="experience-carousel__previous" type="button" aria-label="Previous testimonial">←</button>
+              <div class="experience-carousel__pagination" role="group" aria-label="Choose a testimonial"></div>
+              <p class="experience-carousel__position" aria-live="polite"></p>
+              <button class="experience-carousel__next" type="button" aria-label="Next testimonial">→</button>
+            </div>
+          </div>
+          <button class="experience-clear" type="button" hidden>Clear filters</button>
         </div>
+        <dialog id="experience-dialog" class="experience-dialog" aria-labelledby="experience-dialog-title">
+          <div class="experience-dialog__shell">
+            <button class="experience-dialog__close" type="button" aria-label="Close full experience">×</button>
+            <p class="eyebrow">Trusted experience</p>
+            <h3 id="experience-dialog-title"></h3>
+            <p class="experience-dialog__role"></p>
+            <blockquote class="experience-dialog__quote"></blockquote>
+            <div class="experience-dialog__badges"></div>
+            <a class="experience-dialog__source" target="_blank" rel="noopener noreferrer">Original public source →</a>
+          </div>
+        </dialog>
         <p class="experience-compact-disclaimer">Testimonials describe individual experiences and are not scientific evidence or guarantees of similar results. Credentials identify the individual and do not imply independent scientific validation or universal professional endorsement. Refer to the <a href="#science">Evidence Library</a> for research information.</p>
         <noscript><p class="experience-noscript">Enable JavaScript to browse the public experience summaries.</p></noscript>
       </div>
     </section>
-
-    <dialog id="experience-directory-dialog" class="experience-directory-dialog" role="dialog" aria-modal="true" aria-labelledby="experience-directory-title">
-      <div class="experience-directory__shell">
-        <header class="experience-directory__header">
-          <div><p class="eyebrow">Trusted Experiences</p><h2 id="experience-directory-title">All Equine Community Experiences</h2></div>
-          <button class="dialog-close experience-directory__close" type="button" aria-label="Close experience directory">×</button>
-        </header>
-        <div class="experience-directory__body">
-          <p class="experience-directory__intro">Original summaries of attributed public experiences. Manufacturer-hosted sources are labelled on each profile.</p>
-          <div class="experience-directory__tools">
-            <div class="experience-filters" role="group" aria-label="Filter experiences by category"></div>
-            <div class="experience-search">
-              <label for="experience-search">Search by name, discipline or country</label>
-              <input id="experience-search" type="search" autocomplete="off" placeholder="Search experiences">
-            </div>
-          </div>
-          <p id="experience-status" class="experience-status" role="status" aria-live="polite"></p>
-          <div id="experience-grid" class="experience-directory__grid"></div>
-          <p class="experience-directory__disclaimer">Personal accounts are not scientific evidence or guarantees. No portrait is displayed without verified identity and documented reuse permission.</p>
-        </div>
-      </div>
-    </dialog>
 
     <section id="faq" class="section">
       <div class="container narrow"><div class="section-intro"><p class="eyebrow">Clear answers</p><h2>Frequently Asked Questions</h2></div>
@@ -370,10 +443,58 @@
   </main>
 
   <footer class="footer">
-    <div class="container footer-grid"><div><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">EV</span><span>EquineVital<small>Horse Health</small></span></a><p>Proactive wellness guidance for horses and riders.</p></div>
-    <nav aria-label="Footer"><a href="#products">Products</a><a href="#horses">For Horses</a><a href="#riders">For Riders</a><a href="#science">Science</a><a href="#faq">FAQs</a><a href="#contact">Contact</a></nav></div>
-    <div class="container footer-bottom"><p>EquineVital products are intended for general wellness support. They are not intended to diagnose, treat, cure or prevent disease. Always consult an appropriate veterinary or healthcare professional regarding health concerns.</p><p>© <span id="year"></span> EquineVital Horse Health.</p></div>
+    <div class="footer-movement-line" aria-hidden="true"></div>
+    <div class="container footer-grid">
+      <div class="footer-brand-block">
+        <a class="brand footer-brand" href="#home" aria-label="EquineVital Horse Health home">
+          <span class="footer-brand__logo-panel"><img class="footer-brand__logo" src="assets/images/brand/equinevital-logo-full.webp" alt="EquineVital Horse Health — Advanced Cellular Health for Horses" width="982" height="745" loading="lazy" decoding="async"></span>
+        </a>
+        <p class="footer-brand__summary">Proactive wellness guidance for horses and riders.</p>
+        <p class="footer-brand__supporting">Explore phototherapy solutions, science, guidance and trusted experiences.</p>
+        <div class="footer-socials" aria-label="Connect with EquineVital">
+          <a href="https://www.facebook.com/equinevitalhorsehealth" target="_blank" rel="noopener noreferrer" aria-label="Visit EquineVital Horse Health on Facebook — opens in a new tab"><img src="assets/icons/contact/facebook.svg" alt="" aria-hidden="true"></a>
+          <a href="https://m.me/equinevitalhorsehealth" target="_blank" rel="noopener noreferrer" aria-label="Message EquineVital on Messenger — opens in a new tab"><img src="assets/icons/contact/messenger.svg" alt="" aria-hidden="true"></a>
+          <a href="https://wa.me/639708284526?text=Hello%20EquineVital%2C%20I%20would%20like%20to%20ask%20about%20your%20horse%20and%20rider%20wellness%20products." target="_blank" rel="noopener noreferrer" aria-label="Contact EquineVital through WhatsApp — opens in a new tab"><img src="assets/icons/contact/whatsapp.svg" alt="" aria-hidden="true"></a>
+          <a href="#equinevital-contact-form" data-contact-form-link aria-label="Send EquineVital an enquiry"><img src="assets/icons/contact/envelope.svg" alt="" aria-hidden="true"></a>
+        </div>
+      </div>
+      <nav class="footer-navigation" aria-label="Footer navigation">
+        <section class="footer-group">
+          <h2><button class="footer-group__toggle" type="button" aria-expanded="true" aria-controls="footer-explore"><span>Explore</span><svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5"/></svg></button></h2>
+          <div class="footer-group__panel" id="footer-explore">
+            <a href="#products">Products</a><a href="#horses">For Horses</a><a href="#riders">For Riders</a><a href="#science">Science</a><a href="#testimonials">Trusted Experiences</a>
+          </div>
+        </section>
+        <section class="footer-group">
+          <h2><button class="footer-group__toggle" type="button" aria-expanded="true" aria-controls="footer-support"><span>Support</span><svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5"/></svg></button></h2>
+          <div class="footer-group__panel" id="footer-support">
+            <a href="#resources">Guidance and Support</a><a href="#faq">Frequently Asked Questions</a><a href="#partner">Partner With Us</a><a href="#contact">Contact</a>
+          </div>
+        </section>
+        <section class="footer-group">
+          <h2><button class="footer-group__toggle" type="button" aria-expanded="true" aria-controls="footer-connect"><span>Connect</span><svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1 5 5 5-5"/></svg></button></h2>
+          <div class="footer-group__panel" id="footer-connect">
+            <a href="https://www.facebook.com/equinevitalhorsehealth" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+            <a href="https://m.me/equinevitalhorsehealth" target="_blank" rel="noopener noreferrer">Messenger <span aria-hidden="true">↗</span></a>
+            <a href="https://wa.me/639708284526?text=Hello%20EquineVital%2C%20I%20would%20like%20to%20ask%20about%20your%20horse%20and%20rider%20wellness%20products." target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+            <a href="#equinevital-contact-form" data-contact-form-link>Send an enquiry</a>
+          </div>
+        </section>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <div class="container footer-legal__inner">
+        <p class="footer-disclaimer">EquineVital products are intended for general wellness support. They are not intended to diagnose, treat, cure or prevent disease. Always consult an appropriate veterinary or healthcare professional regarding health concerns.</p>
+        <p class="footer-copyright">© <span id="year"></span> EquineVital Horse Health.</p>
+      </div>
+    </div>
   </footer>
+
+  <button class="back-to-top" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+      <path d="M6 11.5 12 5l6 6.5M12 5v14"/>
+    </svg>
+  </button>
 
   <div id="product-drawer-backdrop" class="drawer-backdrop" hidden></div>
   <p id="drawer-navigation-status" class="sr-only" role="status" aria-live="polite"></p>

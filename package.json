@@ -8,21 +8,33 @@
   "scripts": {
     "dev": "node server.js",
     "preview": "node scripts/preview.js",
-    "build": "node scripts/prepare-contact-icons.js && node scripts/build.js",
+    "build": "node scripts/process-brand-logo.js && node scripts/prepare-contact-icons.js && node scripts/validate-testimonial-images.js && node scripts/build.js",
+    "prepare:logo": "node scripts/process-brand-logo.js",
     "check:dist": "node scripts/check-dist.js",
     "lint": "node scripts/validate.js",
-    "typecheck": "node --check shop-links.js && node --check product-data.js && node --check experiences-data.js && node --check experiences.js && node --check contact-validation.js && node --check contact-form.js && node --check script.js && node --check server.js && node --check api/contact.js && node --check scripts/build.js && node --check scripts/check-dist.js && node --check scripts/preview.js && node --check scripts/validate.js && node --check scripts/science-browser-test.js && node --check scripts/why-browser-test.js && node --check scripts/experiences-browser-test.js",
+    "typecheck": "node --check shop-links.js && node --check product-data.js && node --check experiences-data.js && node --check experiences.js && node --check contact-validation.js && node --check contact-form.js && node --check script.js && node --check server.js && node --check api/contact.js && node --check scripts/build.js && node --check scripts/check-dist.js && node --check scripts/preview.js && node --check scripts/validate.js && node --check scripts/validate-testimonial-images.js && node --check scripts/process-brand-logo.js && node --check scripts/process-testimonial-portrait.js && node --check scripts/science-browser-test.js && node --check scripts/why-browser-test.js && node --check scripts/experiences-browser-test.js",
     "test": "node --test tests/site.test.js tests/contact.test.js",
     "test:contact": "node --test tests/contact.test.js",
     "test:browser": "node scripts/browser-filter-test.js",
     "test:contact-browser": "node scripts/contact-browser-test.js",
     "test:science-browser": "node scripts/science-browser-test.js",
     "test:why-browser": "node scripts/why-browser-test.js",
-    "test:experiences-browser": "node scripts/experiences-browser-test.js"
+    "test:experiences-browser": "node scripts/experiences-browser-test.js",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "test:e2e:mobile": "playwright test --project=mobile-chrome --project=mobile-safari",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:live": "playwright test"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "sharp": "^0.35.3"
   }
 }

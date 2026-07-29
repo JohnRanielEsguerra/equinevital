@@ -160,3 +160,31 @@
 @media (prefers-reduced-motion: reduce) {
   .contact-method { transition: none; }
 }
+
+/* Mobile-only density refinements; desktop rider cards remain unchanged. */
+@media (max-width:1023px) {
+  .rider-goal-grid,.rider-catalog-grid { gap: .8rem; }
+  .rider-goal-card {
+    min-height: 0;
+    padding: 1rem;
+    border-radius: 14px;
+    box-shadow: 0 5px 16px rgba(20,42,34,.05);
+  }
+  .rider-goal-icon { width: 32px; height: 32px; margin-bottom: .65rem; }
+  .rider-goal-card h3 { font-size: 1.2rem; }
+  .rider-goal-card>p:not(.goal-number) { margin-bottom: .55rem; font-size: .9rem; line-height: 1.45; }
+  .rider-recommendation { margin-top: .45rem; padding-top: .65rem; }
+  .rider-recommendation-cta { min-height: 44px; margin-top: .4rem; }
+  .recommendation-filter-controls { margin: -.5rem 0 1.25rem; }
+  .rider-catalog-filters { gap: .4rem; margin-bottom: .7rem; }
+  .rider-catalog-filters button { min-height: 44px; padding: .55rem .75rem; font-size: .82rem; }
+  .rider-filter-summary { margin: .75rem 0 1rem; padding-left: .75rem; }
+  .rider-filter-summary>p { font-size: .9rem; line-height: 1.45; }
+  .rider-result-count { margin-bottom: .8rem; font-size: .88rem; }
+  .contact-method { min-height: 58px; }
+}
+
+@media (max-width:767px) {
+  .rider-goal-grid { grid-template-columns: 1fr; }
+  .rider-catalog-grid { grid-template-columns: 1fr; }
+}

@@ -23,11 +23,16 @@ for (const file of textFiles) {
   for (const match of source.matchAll(localReference)) {
     const reference = match[1] || match[2] || match[3];
     if (!reference || reference.includes("${") || /^(?:https?:|mailto:|tel:|data:|javascript:|\/api\/)/i.test(reference)) continue;
-    const withoutQuery = reference.split(/[?#]/, 1)[0];
-    const target = reference.startsWith("/")
-      ? path.join(dist, withoutQuery.replace(/^\/+/, ""))
-      : path.resolve(path.dirname(file), withoutQuery);
-    if (!fs.existsSync(target)) missing.push(`${path.relative(dist, file)} -> ${reference}`);
+    const references = reference.includes(", assets/")
+      ? reference.split(",").map((candidate) => candidate.trim().split(/\s+/, 1)[0])
+      : [reference];
+    for (const candidate of references) {
+      const withoutQuery = candidate.split(/[?#]/, 1)[0];
+      const target = candidate.startsWith("/")
+        ? path.join(dist, withoutQuery.replace(/^\/+/, ""))
+        : path.resolve(path.dirname(file), withoutQuery);
+      if (!fs.existsSync(target)) missing.push(`${path.relative(dist, file)} -> ${candidate}`);
+    }
   }
 }
 

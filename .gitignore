@@ -3,3 +3,17 @@ node_modules/
 .env.*
 !.env.example
 npm-debug.log*
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+node_modules/
+.env
+.env.*
+debug.log
+
+playwright-report/
+test-results/
+artifacts/
+
+testimonial-portrait-review.html

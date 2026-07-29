@@ -1,0 +1,56 @@
+name: Dependency report
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Check for outdated npm packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Generate dependency report
+        shell: bash
+        run: |
+          npm outdated --json > npm-outdated.json || status=$?
+          if [ ! -s npm-outdated.json ]; then
+            printf '{}\n' > npm-outdated.json
+          fi
+          {
+            echo "## Weekly npm dependency report"
+            echo
+            echo '```json'
+            cat npm-outdated.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${status:-0}" -gt 1 ]; then
+            exit "$status"
+          fi
+
+      - name: Upload dependency report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-outdated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: npm-outdated.json
+          if-no-files-found: error
+          retention-days: 30

@@ -135,24 +135,178 @@
     "courtney-shumpert": "Courtney Shumpert described using and recommending AcuLife within her veterinary and competitive-horse experience while explicitly noting that patches do not diagnose, treat or cure disease. Her statement is hosted by LifeWave and identifies her as a distributor. It should therefore be read as attributed personal professional opinion, not independent veterinary evidence, clinical guidance or a guarantee that other horses will respond similarly.",
     "kirk-shumpert": "Kirk Shumpert’s LifeWave-hosted account describes initial scepticism followed by personal observations after his wife used patches with barrel horses. He also stated that patches do not treat or cure conditions and are not a substitute for veterinary care. The archive attributes the comments to him as a veterinarian, but the account is testimonial material rather than a controlled clinical finding or general veterinary recommendation."
   };
+  const approvedPortraits = {
+    "roy-cooper": {
+      imageUrl: "assets/images/testimonials/people/roy-cooper-400.webp",
+      imageSrcSet: "assets/images/testimonials/people/roy-cooper-96.webp 96w, assets/images/testimonials/people/roy-cooper-160.webp 160w, assets/images/testimonials/people/roy-cooper-240.webp 240w, assets/images/testimonials/people/roy-cooper-400.webp 400w",
+      imageAlt: "Portrait of Roy Cooper",
+      imageSourceUrl: "https://commons.wikimedia.org/wiki/File:Roy_Cooper,_age_21.jpg",
+      imageCredit: "Unknown photographer, 1976 publicity photograph · Public domain via Wikimedia Commons",
+      imageLicence: "Public domain in the United States; published in 1976 without copyright notice",
+      imageVerified: true,
+      photoIdentityVerified: true,
+      photoReuseAuthorised: true
+    }
+  };
+  const photos = {
+    barrel: {
+      src: "assets/images/testimonials/photos/barrel-racing.jpg",
+      alt: "Barrel-racing horse and rider turning around a barrel at sunset",
+      type: "representative-discipline-photo",
+      credit: "Photo by Breno Cardoso via Pexels",
+      source: "https://www.pexels.com/photo/horseback-rider-performing-barrel-racing-at-sunset-37201779/",
+      license: "Pexels License",
+      discipline: "Barrel Racing",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "55% 50%"
+    },
+    dressage: {
+      src: "assets/images/testimonials/photos/dressage.jpg",
+      alt: "Dressage horse and rider practising in an outdoor arena",
+      type: "representative-discipline-photo",
+      credit: "Photo by Mark Thomas via Pexels",
+      source: "https://www.pexels.com/photo/equestrian-rider-in-outdoor-dressage-arena-31549461/",
+      license: "Pexels License",
+      discipline: "Dressage",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "48% 48%"
+    },
+    veterinary: {
+      src: "assets/images/testimonials/photos/veterinary-care.jpg",
+      alt: "Equine care professional examining a horse's lower leg",
+      type: "representative-role-photo",
+      credit: "Photo by Barbara Olsen via Pexels",
+      source: "https://www.pexels.com/photo/a-person-holding-the-brown-horse-7882317/",
+      license: "Pexels License",
+      discipline: "Equine Veterinary Care",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 62%"
+    },
+    rodeo: {
+      src: "assets/images/testimonials/photos/rodeo.jpg",
+      alt: "Horse and rider moving through a rodeo arena",
+      type: "representative-discipline-photo",
+      credit: "Photo by Jean Gc via Pexels",
+      source: "https://www.pexels.com/photo/cowboy-riding-horse-at-rodeo-17147789/",
+      license: "Pexels License",
+      discipline: "Rodeo",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "52% 48%"
+    },
+    training: {
+      src: "assets/images/testimonials/photos/horse-training.jpg",
+      alt: "Trainer working with a horse in an indoor equestrian arena",
+      type: "representative-role-photo",
+      credit: "Photo by Calvin Seng via Pexels",
+      source: "https://www.pexels.com/photo/indoor-horse-training-in-equestrian-arena-34301904/",
+      license: "Pexels License",
+      discipline: "Horse Training",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 50%"
+    },
+    ranch: {
+      src: "assets/images/testimonials/photos/ranch-care.jpg",
+      alt: "Horse being cared for in a sunny outdoor ranch setting",
+      type: "representative-equine-wellness-photo",
+      credit: "Photo by RDNE Stock project via Pexels",
+      source: "https://www.pexels.com/photo/a-woman-touching-the-horse-on-the-stable-8624642/",
+      license: "Pexels License",
+      discipline: "Horse Ownership and Ranch Care",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "52% 48%"
+    },
+    competition: {
+      src: "assets/images/testimonials/photos/barrel-racing-sunset.jpg",
+      alt: "Horse and distant rider competing in a sunset arena",
+      type: "representative-discipline-photo",
+      credit: "Photo by Breno Cardoso via Pexels",
+      source: "https://www.pexels.com/photo/equestrian-rider-competes-in-sunset-barrel-racing-37201802/",
+      license: "Pexels License",
+      discipline: "Equine Competition",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 50%"
+    },
+    owner: {
+      src: "assets/images/testimonials/photos/owner-connection.jpg",
+      alt: "Person gently touching a white horse in a rustic stable",
+      type: "representative-equine-wellness-photo",
+      credit: "Photo by Ayşenur via Pexels",
+      source: "https://www.pexels.com/photo/horse-in-stable-petted-by-someone-10560152/",
+      license: "Pexels License",
+      discipline: "Horse Ownership",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 42%"
+    },
+    recovery: {
+      src: "assets/images/testimonials/photos/horse-wellness.jpg",
+      alt: "Close-up of a hand gently touching a horse in a stable",
+      type: "representative-equine-wellness-photo",
+      credit: "Photo by Halise Nur Özcanlı via Pexels",
+      source: "https://www.pexels.com/photo/close-up-of-horse-with-person-s-hand-in-stable-28644246/",
+      license: "Pexels License",
+      discipline: "Performance and Recovery",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 48%"
+    },
+    stable: {
+      src: "assets/images/testimonials/photos/stable-care.jpg",
+      alt: "People caring for a horse together in a stable",
+      type: "representative-role-photo",
+      credit: "Photo by Tom Fisk via Pexels",
+      source: "https://www.pexels.com/photo/people-with-a-horse-in-stables-13154677/",
+      license: "Pexels License",
+      discipline: "Stable and Horse Care",
+      isPersonSpecific: false, isRepresentative: true, genderBasis: "not-used", focalPosition: "50% 48%"
+    }
+  };
+  const artworkAssignment = {
+    "martha-josey": photos.barrel,
+    "re-josey": photos.rodeo,
+    "joe-beaver": photos.competition,
+    "valentina-remold": photos.dressage,
+    "carol-jones": photos.training,
+    "cory-kidd": photos.rodeo,
+    "hilton-nelson": photos.stable,
+    "linda-tellington-jones": photos.owner,
+    "courtney-shumpert": photos.veterinary,
+    "kirk-shumpert": photos.stable,
+    "lauren-derock": photos.recovery,
+    "michelle-porch": photos.barrel,
+    "annette-reese": photos.owner,
+    "phillip-kelce": photos.ranch,
+    "january-elrod": photos.competition,
+    "kelly-carrington": photos.recovery,
+    "pricilla-hubbard": photos.training
+  };
 
-  window.equineExperiences = window.equineExperiences.map((item) => ({
+  window.equineExperiences = window.equineExperiences.map((item) => {
+    const portrait = approvedPortraits[item.id];
+    const imageBase = portrait ? {
+      src: portrait.imageUrl,
+      srcset: portrait.imageSrcSet,
+      alt: portrait.imageAlt,
+      type: "verified-author-photo",
+      credit: portrait.imageCredit,
+      source: portrait.imageSourceUrl,
+      license: portrait.imageLicence,
+      discipline: item.discipline,
+      isPersonSpecific: true,
+      isRepresentative: false,
+      genderBasis: "not-used",
+      focalPosition: "50% 45%"
+    } : artworkAssignment[item.id] || photos.owner;
+    const image = { ...imageBase, srcset: imageBase.srcset || `${imageBase.src} 1440w` };
+    return {
     ...item,
     credentials: item.profession,
     originalSourceUrl: item.sourceUrl,
-    imageUrl: "",
-    imageAlt: `Initials placeholder for ${item.name}; no portrait is published.`,
-    imageSourceUrl: "",
-    imageCredit: "No portrait published",
-    imageLicence: "No identity-verified image with documented website reuse permission is on file",
-    imageVerified: false,
+    image,
+    imageUrl: image.src,
+    imageSrcSet: image.srcset || "",
+    imageAlt: image.alt,
+    imageSourceUrl: image.source,
+    imageCredit: image.credit,
+    imageLicence: image.license,
+    imageVerified: true,
     testimonialSourceVerified: !excluded.has(item.id),
     credentialsVerified: !excluded.has(item.id),
-    photoIdentityVerified: false,
-    photoReuseAuthorised: false,
-    verificationStatus: excluded.has(item.id) ? "EXCLUDED" : "PLACEHOLDER REQUIRED",
+    photoIdentityVerified: portrait?.photoIdentityVerified || false,
+    photoReuseAuthorised: portrait?.photoReuseAuthorised || false,
+    verificationStatus: excluded.has(item.id) ? "EXCLUDED" : "APPROVED AND IMPLEMENTED",
     featured: featuredOrder.includes(item.id),
     featuredOrder: featuredOrder.indexOf(item.id),
     featuredSummary: expandedFeaturedSummaries[item.id] || item.summary
-  }));
+  };
+  });
 })();
