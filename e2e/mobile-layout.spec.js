@@ -27,8 +27,8 @@ for (const device of phones) {
     const cardBox = await horseCard.boundingBox();
     const imageBox = await horseCard.locator(".product-image").boundingBox();
     expect(cardBox.height).toBeLessThan(device.height * .85);
-    expect(imageBox.height).toBeLessThanOrEqual(205);
-    expect(imageBox.width).toBeLessThan(cardBox.width * .45);
+    expect(imageBox.height).toBeGreaterThan(250);
+    expect(imageBox.width).toBeLessThanOrEqual(cardBox.width + 2);
 
     const wellnessGoal = page.locator(".goal-card").first();
     await wellnessGoal.scrollIntoViewIfNeeded();
@@ -58,7 +58,9 @@ test("mobile drawer, research modal, FAQ, contact, testimonials, and menu fit th
   await page.keyboard.press("Escape");
 
   await page.locator("#riders").scrollIntoViewIfNeeded();
-  const productButton = page.getByRole("button", { name: /View X39 Details/ }).first();
+  const x39Card = page.locator("#riders .rider-product-card").filter({ hasText: "X39" }).first();
+  await x39Card.getByRole("button", { name: /View details/ }).click();
+  const productButton = x39Card.getByRole("button", { name: "View Product" });
   await productButton.click();
   const drawer = page.locator("#product-drawer");
   const drawerBox = await drawer.boundingBox();
@@ -100,7 +102,7 @@ test("tablet proportions stay compact while retaining multi-column structure", a
     const image = page.locator('[data-product-group="horses"] .product-image').first();
     await image.scrollIntoViewIfNeeded();
     const box = await image.boundingBox();
-    expect(box.height).toBeLessThanOrEqual(205);
+    expect(box.height).toBeGreaterThan(250);
   }
 });
 

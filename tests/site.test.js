@@ -239,7 +239,7 @@ test("all twelve product records feed the reusable details drawer", () => {
   const script = fs.readFileSync("script.js", "utf8");
   assert.match(script, /productDrawerBackdrop\.addEventListener\("click", closeProductDrawer\)/);
   assert.match(script, /event\.key === "Escape"/);
-  assert.match(script, /productDrawerReturnFocus\.focus\(\)/);
+  assert.match(script, /productDrawerReturnFocus\?\.focus\(\)/);
   assert.match(script, /event\.clientY - drawerTouchStartY > 80/);
 });
 
@@ -320,10 +320,12 @@ test("For Riders is the single filtered rider catalog", () => {
   assert.ok(!allFilter.includes('"aculife"'));
   for (const filter of ["All Products","Energy & Endurance","Performance","Recovery & Comfort","Travel & Stress","Healthy Aging","Daily Wellness"]) assert.ok(script.includes(filter));
   assert.match(script, /data-rider-filter/);
-  assert.match(script, /class="product-card rider-product-card rider-catalog-card" data-product-id="\$\{product\.id\}"/);
+  assert.match(script, /renderInteractiveProductCard\(product, product\.drawerKey, "riders"/);
+  assert.match(script, /data-product-card data-product-key=/);
   assert.match(script, /rider-filter-status/);
   assert.match(script, /card\.hidden = !isVisible/);
-  assert.match(script, /data-product-details="\$\{product\.drawerKey\}"/);
+  assert.match(script, /renderInteractiveProductCard\(product, product\.drawerKey, "riders"/);
+  assert.match(script, /data-product-details="\$\{productKey\}"/);
   assert.match(script, /No rider products are currently available for this wellness goal/);
   assert.match(script, /View All Products/);
   assert.match(script, /id="rider-filter-title"/);
@@ -352,7 +354,7 @@ test("For Riders is the single filtered rider catalog", () => {
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
-test("Horse Wellness Hub connects products, routines, placement and video status", () => {
+test("Horse Wellness Hub connects products, routines, placement and verified videos", () => {
   const script = fs.readFileSync("script.js", "utf8");
   const css = fs.readFileSync("drawer-guidance.css", "utf8");
   const horseSection = html.match(/<section id="horses"[\s\S]*?<\/section>\s*<section id="riders"/)?.[0] || "";
@@ -360,17 +362,27 @@ test("Horse Wellness Hub connects products, routines, placement and video status
   assert.match(html, /<h2>Horse Wellness Hub<\/h2>/);
   assert.match(html, /Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place/);
   assert.match(script, /\["aculife", "icewave"\]/);
-  assert.match(script, />FOR HORSES<\/span>/);
+  assert.match(script, /\$\{audienceLabel\.toUpperCase\(\)\}<\/span>/);
 
   for (const routine of ["Before Training", "After Training", "Competition Day", "Travel", "Rest Days", "Senior Horses"]) {
     assert.match(horseSection, new RegExp(`<h4>${routine}</h4>`));
   }
   assert.equal((horseSection.match(/class="routine-recommendation"/g) || []).length, 6);
+  assert.doesNotMatch(horseSection, /routine-card__trigger|routine-card__details|aria-expanded/);
   assert.match(horseSection, /data-product-details="aculife"/);
   assert.match(horseSection, /data-product-details="icewave"/);
   assert.equal((horseSection.match(/data-drawer-target="placement"/g) || []).length, 2);
-  assert.equal((horseSection.match(/Coming Soon/g) || []).length, 5);
+  assert.match(horseSection, /id="video-guides-title">Video Guides/);
+  assert.doesNotMatch(horseSection, /Coming Soon/);
   assert.doesNotMatch(horseSection, /href="#"/);
+  assert.match(html, /id="video-modal"[^>]+role="dialog"[^>]+aria-modal="true"/);
+  assert.match(script, /class VideoModal/);
+  assert.match(script, /this\.iframe\.src = ""/);
+  const videos = JSON.parse(fs.readFileSync("data/video-guides.json", "utf8"));
+  assert.equal(videos.length, 2);
+  assert.deepEqual(videos.map(({ videoId }) => videoId), ["447980354", "723111100"]);
+  assert.ok(videos.every(({ publicUrl }) => publicUrl.startsWith("https://vimeo.com/")));
+  assert.ok(videos.every(({ provider }) => provider === "vimeo"));
 
   assert.match(script, /data-drawer-section="placement"/);
   assert.match(script, /trigger\.dataset\.drawerTarget === "placement"/);

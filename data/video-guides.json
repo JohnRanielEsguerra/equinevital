@@ -1,0 +1,22 @@
+[
+  {
+    "title": "AcuLife Introduction",
+    "provider": "vimeo",
+    "videoId": "447980354",
+    "publicUrl": "https://vimeo.com/447980354",
+    "source": "LifeWave, Inc.",
+    "category": "AcuLife Introduction",
+    "duration": "4:11",
+    "description": "See how AcuLife phototherapy patches have been demonstrated in an equine environment."
+  },
+  {
+    "title": "Placement Demonstration",
+    "provider": "vimeo",
+    "videoId": "723111100",
+    "publicUrl": "https://vimeo.com/723111100",
+    "source": "Knut Dybendahl",
+    "category": "Placement Demonstrations",
+    "duration": "5:15",
+    "description": "A practical demonstration covering placement approaches for IceWave, Aeon, and X39 patches."
+  }
+]

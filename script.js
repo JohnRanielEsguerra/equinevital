@@ -5,6 +5,128 @@ const dialog = document.querySelector("#resource-dialog");
 const dialogClose = dialog.querySelector(".dialog-close");
 let dialogReturnFocus = null;
 
+class VideoModal {
+  constructor(modal) {
+    this.modal = modal;
+    this.iframe = modal.querySelector("#video-modal-iframe");
+    this.title = modal.querySelector("#video-modal-title");
+    this.closeButton = modal.querySelector(".video-modal__close");
+    this.lastFocusedElement = null;
+    modal.querySelectorAll("[data-video-close]").forEach((control) => control.addEventListener("click", () => this.close()));
+    modal.querySelector("[data-video-sentinel='start']").addEventListener("focus", () => this.iframe.focus());
+    modal.querySelector("[data-video-sentinel='end']").addEventListener("focus", () => this.closeButton.focus());
+    document.addEventListener("keydown", (event) => this.handleKeydown(event));
+  }
+
+  static getEmbedUrl(provider, id) {
+    if (provider === "youtube") return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    if (provider === "vimeo") return `https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0`;
+    throw new Error(`Unsupported video provider: ${provider}`);
+  }
+
+  open(button) {
+    const { videoProvider: provider, videoId, videoTitle } = button.dataset;
+    if (!isValidVideoIdentity(provider, videoId) || !videoTitle) return;
+    this.lastFocusedElement = button;
+    this.title.textContent = videoTitle;
+    this.iframe.title = videoTitle;
+    this.iframe.src = VideoModal.getEmbedUrl(provider, videoId);
+    this.modal.setAttribute("aria-hidden", "false");
+    this.modal.classList.add("is-open");
+    body.classList.add("video-modal-open");
+    requestAnimationFrame(() => this.closeButton.focus());
+  }
+
+  close() {
+    if (!this.modal.classList.contains("is-open")) return;
+    this.modal.setAttribute("aria-hidden", "true");
+    this.modal.classList.remove("is-open");
+    body.classList.remove("video-modal-open");
+    this.iframe.src = "";
+    this.iframe.title = "";
+    if (this.lastFocusedElement?.isConnected) this.lastFocusedElement.focus();
+  }
+
+  handleKeydown(event) {
+    if (!this.modal.classList.contains("is-open")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...this.modal.querySelectorAll("button, a[href], iframe, [tabindex]:not([tabindex='-1'])")]
+      .filter((element) => !element.disabled && element.getClientRects().length);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+}
+
+function isValidVideoIdentity(provider, id) {
+  return (provider === "vimeo" && /^\d{6,12}$/.test(id))
+    || (provider === "youtube" && /^[A-Za-z0-9_-]{11}$/.test(id));
+}
+
+function isValidVideoRecord(record, seen) {
+  if (!record || typeof record !== "object") return false;
+  const requiredText = ["title", "source", "category", "description", "duration"];
+  if (requiredText.some((key) => typeof record[key] !== "string" || !record[key].trim())) return false;
+  if (!isValidVideoIdentity(record.provider, record.videoId)) return false;
+  if (seen.has(`${record.provider}:${record.videoId}`)) return false;
+  try {
+    const url = new URL(record.publicUrl);
+    if (url.protocol !== "https:") return false;
+    if (record.provider === "vimeo" && url.hostname !== "vimeo.com") return false;
+    if (record.provider === "youtube" && !["youtube.com", "www.youtube.com", "youtu.be"].includes(url.hostname)) return false;
+  } catch {
+    return false;
+  }
+  seen.add(`${record.provider}:${record.videoId}`);
+  return true;
+}
+
+function escapeVideoText(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+const videoModalElement = document.querySelector("#video-modal");
+const videoGuideList = document.querySelector("#video-guides-list");
+const videoModal = videoModalElement ? new VideoModal(videoModalElement) : null;
+
+if (videoGuideList && videoModal) {
+  fetch("data/video-guides.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("Video guide data could not be loaded.");
+      return response.json();
+    })
+    .then((records) => {
+      const seen = new Set();
+      const videos = Array.isArray(records) ? records.filter((record) => isValidVideoRecord(record, seen)) : [];
+      videoGuideList.innerHTML = videos.map((record) => {
+        const video = Object.fromEntries(Object.entries(record).map(([key, value]) => [key, typeof value === "string" ? escapeVideoText(value) : value]));
+        return `<article class="video-guide">
+        <div class="video-guide__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 6.4v11.2L17 12z"/></svg></div>
+        <div class="video-guide__content"><p class="video-guide__category">${video.category}</p><h4>${video.title}</h4><p>${video.description}</p><span class="video-guide__meta">${video.source} <span aria-hidden="true">&middot;</span> ${video.duration}</span></div>
+        <button type="button" class="video-guide__button" data-video-provider="${video.provider}" data-video-id="${video.videoId}" data-video-title="${video.title}"><span>Watch Video</span><span class="video-guide__arrow" aria-hidden="true">&rarr;</span></button>
+      </article>`;
+      }).join("");
+      videoGuideList.querySelectorAll("[data-video-id]").forEach((button) => button.addEventListener("click", () => videoModal.open(button)));
+    })
+    .catch(() => {
+      videoGuideList.innerHTML = `<p class="video-guides__notice">Video guides are temporarily unavailable.</p>`;
+    });
+}
+
 document.querySelectorAll("[data-shop-product]").forEach((link) => {
   const product = link.dataset.shopProduct;
   const destination = shopLinks[product];
@@ -34,6 +156,22 @@ if (goalShowcase) {
     }).join("")}</div>
     <div class="goal-copy"><p class="goal-number">${String(index + 1).padStart(2,"0")} · Wellness goal</p><h3>${goal}</h3><p>Explore products associated with this wellness goal and review the current product guidance.</p><div class="shop-actions">${keys.map((key) => `<button class="text-button product-details-trigger" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${productDetails[key].productName}</button>`).join("")}</div></div>
   </article>`).join("");
+}
+
+function renderInteractiveProductCard(product, productKey, audience, extraClasses = "", extraAttributes = "") {
+  const audienceLabel = audience === "horses" ? "For Horses" : "For Riders";
+  const detailId = `product-${product.id}-${audience}-details`;
+  const image = product.image
+    ? `<img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy" decoding="async">`
+    : '<span class="image-fallback visible">Approved product image required</span>';
+  const placementAction = audience === "horses"
+    ? `<button class="button button-outline" type="button" data-product-details="${productKey}" data-drawer-target="placement" aria-haspopup="dialog">Placement Guide</button>`
+    : "";
+  return `<article class="product-card interactive-product-card ${extraClasses}" data-product-card data-product-key="${productKey}" data-audience="${audience}"${extraAttributes}>
+    <div class="product-card__media product-image"><span class="audience-badge${audience === "riders" ? " audience-badge-rider" : ""}">${audienceLabel.toUpperCase()}</span>${image}</div>
+    <div class="product-card__summary"><p class="product-card__audience">${audienceLabel}</p><h3 class="product-card__title">${product.name}</h3><p class="product-card__category">${product.purpose[0]}</p><button type="button" class="product-card__toggle" aria-expanded="false" aria-controls="${detailId}">View details <span aria-hidden="true">→</span></button></div>
+    <div class="product-card__details" id="${detailId}" aria-hidden="true"><div class="product-card__details-inner"><button type="button" class="product-card__close" aria-label="Close ${product.name} details"><span aria-hidden="true">&times;</span></button><p class="product-card__audience">${audienceLabel}</p><h3>${product.name}</h3><p>${product.description}</p><div class="product-card__actions"><button class="button" type="button" data-product-details="${productKey}" aria-haspopup="dialog">View Product</button>${placementAction}<a class="button button-outline" href="#contact">Ask Our Team</a></div></div></div>
+  </article>`;
 }
 
 const ridersSection = document.querySelector("#riders");
@@ -88,7 +226,7 @@ if (ridersSection) {
     <div class="rider-catalog-filters" role="group" aria-label="Filter rider products by wellness goal">${Object.entries(riderFilters).map(([id,config], index) => `<button type="button" data-rider-filter="${id}" aria-pressed="${index === 0}">${config.label}</button>`).join("")}</div>
     <div class="rider-filter-summary" aria-live="polite" aria-atomic="true"><h3 id="rider-filter-title">${riderFilters.all.title}</h3><p id="rider-filter-description">${riderFilters.all.description}</p><p id="rider-filter-status" class="rider-result-count">11 rider products shown for All Products.</p></div>
     <p id="rider-filter-announcement" class="sr-only" role="status" aria-live="polite"></p>
-    <div class="rider-catalog-grid">${riderProducts.map((product) => `<article class="product-card rider-product-card rider-catalog-card" data-product-id="${product.id}"><div class="product-image"><span class="audience-badge audience-badge-rider">FOR RIDERS</span><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"></div><h3>${product.name}</h3><p>${product.description}</p><p><b>Purpose:</b> ${product.purpose.join(" · ")}</p><button class="text-button product-details-trigger" type="button" data-product-details="${product.drawerKey}" aria-haspopup="dialog">View ${product.productName} Details</button></article>`).join("")}</div>
+    <div class="rider-catalog-grid">${riderProducts.map((product) => renderInteractiveProductCard(product, product.drawerKey, "riders", "rider-product-card rider-catalog-card", ` data-product-id="${product.id}"`)).join("")}</div>
     <div id="rider-empty-state" class="rider-empty-state" hidden><p>No rider products are currently available for this wellness goal.</p><button type="button" data-rider-view-all>View All Products</button></div>
   </div>`;
 
@@ -149,8 +287,7 @@ if (featuredProductsAnchor) {
   ];
   const markup = groupDefinitions.map(([audience, heading, copy, keys]) => `<section class="product-group" data-product-group="${audience}" aria-labelledby="${audience}-products-heading"><div class="product-group-heading"><h3 id="${audience}-products-heading">${heading}</h3><p>${copy}</p></div><div class="product-grid">${keys.map((key) => {
     const product = productDetails[key];
-    const image = product.image ? `<img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy">` : '<span class="image-fallback visible">Approved product image required</span>';
-    return `<article class="product-card featured" data-product-card="${key}" data-audience="horses"><div class="product-image"><span class="audience-badge">FOR HORSES</span>${image}</div><h3>${product.name}</h3><p>${product.description}</p><p><b>Purpose:</b> ${product.purpose.join(" · ")}</p><button class="text-button product-details-trigger" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${product.productName} Details</button></article>`;
+    return renderInteractiveProductCard(product, key, "horses", "featured");
   }).join("")}</div></section>`).join("");
   featuredProductsAnchor.insertAdjacentHTML("beforebegin", markup);
   document.querySelector(".subsection-heading h2").textContent = "Horse Wellness Hub";
@@ -158,6 +295,82 @@ if (featuredProductsAnchor) {
   document.querySelector(".product-filters")?.remove();
   document.querySelector("#product-filter-status")?.remove();
 }
+
+const interactiveProductCards = [...document.querySelectorAll("[data-product-card]")];
+const mobileProductCards = window.matchMedia("(max-width: 899px)");
+
+function setProductCardActive(card, active, { pinned = false } = {}) {
+  const toggle = card.querySelector(".product-card__toggle");
+  const details = card.querySelector(".product-card__details");
+  const actions = [...details.querySelectorAll("a, button")];
+  card.classList.toggle("is-active", active);
+  card.dataset.pinned = String(active && pinned);
+  toggle.setAttribute("aria-expanded", String(active));
+  details.hidden = mobileProductCards.matches && !active;
+  details.setAttribute("aria-hidden", String(!active));
+  actions.forEach((action) => {
+    if (active) action.removeAttribute("tabindex");
+    else action.setAttribute("tabindex", "-1");
+  });
+}
+
+function closeProductCards(except = null) {
+  interactiveProductCards.forEach((card) => {
+    if (card !== except) setProductCardActive(card, false);
+  });
+}
+
+function syncInteractiveProductCards() {
+  interactiveProductCards.forEach((card) => setProductCardActive(card, false));
+}
+
+interactiveProductCards.forEach((card) => {
+  if (card.dataset.productCardInitialized === "true") return;
+  card.dataset.productCardInitialized = "true";
+  const toggle = card.querySelector(".product-card__toggle");
+  const close = card.querySelector(".product-card__close");
+  toggle.addEventListener("click", () => {
+    const willOpen = card.dataset.pinned !== "true";
+    closeProductCards(card);
+    setProductCardActive(card, willOpen, { pinned: willOpen });
+  });
+  close.addEventListener("click", () => {
+    setProductCardActive(card, false);
+    toggle.focus();
+  });
+  card.addEventListener("mouseenter", () => {
+    if (mobileProductCards.matches) return;
+    closeProductCards(card);
+    setProductCardActive(card, true);
+  });
+  card.addEventListener("mouseleave", () => {
+    if (mobileProductCards.matches || card.dataset.pinned === "true" || card.contains(document.activeElement)) return;
+    setProductCardActive(card, false);
+  });
+  card.addEventListener("focusin", () => {
+    if (mobileProductCards.matches) return;
+    closeProductCards(card);
+    setProductCardActive(card, true);
+  });
+  card.addEventListener("focusout", () => requestAnimationFrame(() => {
+    if (mobileProductCards.matches || card.dataset.pinned === "true" || card.contains(document.activeElement)) return;
+    setProductCardActive(card, false);
+  }));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || body.classList.contains("drawer-open")) return;
+  const activeCard = interactiveProductCards.find((card) => card.classList.contains("is-active"));
+  if (!activeCard) return;
+  setProductCardActive(activeCard, false);
+  activeCard.querySelector(".product-card__toggle").focus();
+});
+document.addEventListener("click", (event) => {
+  if (interactiveProductCards.some((card) => card.contains(event.target))) return;
+  closeProductCards();
+});
+mobileProductCards.addEventListener("change", syncInteractiveProductCards);
+syncInteractiveProductCards();
 
 const productKeyByFilename = {
   "aculife.webp": "aculife", "icewave.webp": "icewave", "x39.webp": "x39", "x49.webp": "x49",
@@ -372,7 +585,11 @@ function closeProductDrawer({ restoreFocus = true, onClosed } = {}) {
   const finish = () => {
     productDrawer.hidden = true;
     productDrawerBackdrop.hidden = true;
-    if (restoreFocus && productDrawerReturnFocus?.isConnected) productDrawerReturnFocus.focus();
+    if (restoreFocus && productDrawerReturnFocus?.isConnected) {
+      const returnCard = productDrawerReturnFocus.closest("[data-product-card]");
+      if (returnCard) setProductCardActive(returnCard, true, { pinned: true });
+      requestAnimationFrame(() => productDrawerReturnFocus?.focus());
+    }
     if (onClosed) onClosed();
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish();

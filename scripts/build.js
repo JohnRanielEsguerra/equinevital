@@ -9,6 +9,7 @@ fs.cpSync(path.join(root, "assets"), path.join(out, "assets"), { recursive: true
 fs.cpSync(path.join(root, "downloads"), path.join(out, "downloads"), { recursive: true });
 fs.mkdirSync(path.join(out, "data"), { recursive: true });
 fs.copyFileSync(path.join(root, "data", "testimonial-image-manifest.json"), path.join(out, "data", "testimonial-image-manifest.json"));
+fs.copyFileSync(path.join(root, "data", "video-guides.json"), path.join(out, "data", "video-guides.json"));
 // Substitute anatomical artwork is not shipped. Only verified Cellergize
 // preparation infographics remain until authorized LifeWave placement assets arrive.
 fs.rmSync(path.join(out, "assets", "guidance"), { recursive: true, force: true });

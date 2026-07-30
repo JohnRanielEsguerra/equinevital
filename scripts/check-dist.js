@@ -23,6 +23,7 @@ for (const file of textFiles) {
   for (const match of source.matchAll(localReference)) {
     const reference = match[1] || match[2] || match[3];
     if (!reference || reference.includes("${") || /^(?:https?:|mailto:|tel:|data:|javascript:|\/api\/)/i.test(reference)) continue;
+    if (!reference.includes("/") && !/\.[a-z0-9]{2,5}(?:[?#]|$)/i.test(reference)) continue;
     const references = reference.includes(", assets/")
       ? reference.split(",").map((candidate) => candidate.trim().split(/\s+/, 1)[0])
       : [reference];

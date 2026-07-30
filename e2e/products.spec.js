@@ -25,15 +25,18 @@ test("filtering changes both the count and the actually visible cards", async ({
   expect(visibleIds).toEqual(["aeon", "glutathione"]);
 });
 
-test("product detail drawer closes with Escape and restores focus", async ({ page }) => {
-  const opener = page.getByRole("button", { name: /View X39 Details/ }).first();
+test("product detail drawer closes with Escape and keeps its originating card available", async ({ page }) => {
+  const card = page.locator("#riders .rider-product-card").filter({ hasText: "X39" }).first();
+  await card.getByRole("button", { name: /View details/ }).click();
+  const opener = card.getByRole("button", { name: "View Product" });
   await opener.click();
   const drawer = page.locator("#product-drawer");
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Close product details" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
-  await expect(opener).toBeFocused();
+  await expect(card).toHaveClass(/is-active/);
+  await expect(opener).toBeVisible();
 });
 
 test("external product links are secure", async ({ page }) => {

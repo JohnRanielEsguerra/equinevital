@@ -10,7 +10,7 @@ const root = __dirname;
 const port = Number(process.env.PORT || 4173);
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
+  ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
   ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"
 };
 const STORE_MAX_ENTRIES = 5000;
@@ -24,6 +24,7 @@ const SECURITY_HEADERS = Object.freeze({
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
+    "frame-src https://player.vimeo.com https://www.youtube-nocookie.com",
     "form-action 'self'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -297,7 +298,7 @@ function createServer(options = {}) {
   const publicFiles = new Set([
     "index.html", "styles.css", "drawer-guidance.css", "shop-links.js",
     "product-data.js", "experiences-data.js", "experiences.js",
-    "contact-validation.js", "script.js", "contact-form.js"
+    "contact-validation.js", "script.js", "contact-form.js", "data/video-guides.json"
   ]);
   return http.createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
