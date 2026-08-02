@@ -1,34 +1,33 @@
 # EquineVital deployment
 
-Vercel serves the static `dist/` build and deploys `api/contact.js` as the
-`/api/contact` serverless function. Email delivery remains intentionally
-disabled until all three required email values are configured.
+Vercel serves the static `dist/` build and deploys `api/contact.js` as the domain-independent `/api/contact` serverless function. Email is sent server-side through the official EquineVital mailbox provider using Nodemailer and SMTP.
 
-## Required configuration
+## Required SMTP configuration
 
-1. Create or select a Resend account.
-2. Verify the sender domain in Resend.
-3. Set these server-only environment variables:
-   - `CONTACT_RECIPIENT_EMAIL` to the destination mailbox.
-   - `CONTACT_FROM_EMAIL` to an address on the verified sender domain.
-   - `RESEND_API_KEY` to a restricted Resend API key.
-4. Deploy with Vercel.
+Ask the official email provider for:
 
-Contact rate limiting is bounded in memory and is best-effort per warm
-serverless instance. It is not complete anti-spam protection across instances.
+- SMTP hostname
+- SMTP port
+- Whether the port requires implicit TLS (`true` for the usual port 465 configuration; `false` for the usual STARTTLS port 587 configuration)
+- Official mailbox SMTP username
+- SMTP password or provider-issued app password
+- The official destination inbox
+- A permitted sender address for that authenticated mailbox
 
-## Release checks
+In Vercel, open **Project → Settings → Environment Variables** and add:
 
-Run:
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_SECURE`
+- `SMTP_USER`
+- `SMTP_PASS`
+- `CONTACT_TO_EMAIL`
+- `CONTACT_FROM_EMAIL`
 
-```text
-npm.cmd run build
-npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd test
-npm.cmd run test:contact
-```
+Apply them to **Production**, and optionally **Preview** and **Development**, then redeploy. Use `SMTP_PORT=587` with `SMTP_SECURE=false`, or `SMTP_PORT=465` with `SMTP_SECURE=true`, according to the provider. Do not guess these values.
 
-Then submit non-personal test data through the deployed form and confirm both
-the Resend acceptance log and delivery to the configured recipient.
-Do not report delivery as verified until one of those checks succeeds.
+The visitor address is used only as `Reply-To`; `From` always uses `CONTACT_FROM_EMAIL`. Secrets must never use a public/browser-prefixed environment variable.
+
+## Verification
+
+Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run check:dist`, and `npx playwright test`. Automated tests mock Nodemailer and never send real email. After deployment, submit non-personal test data and confirm receipt in `CONTACT_TO_EMAIL`. `transporter.verify()` may be used temporarily while diagnosing provider settings, but is intentionally not run on every production request.

@@ -27,7 +27,7 @@ for (const device of phones) {
     const cardBox = await horseCard.boundingBox();
     const imageBox = await horseCard.locator(".product-image").boundingBox();
     expect(cardBox.height).toBeLessThan(device.height * .85);
-    expect(imageBox.height).toBeGreaterThan(250);
+    expect(imageBox.height).toBeGreaterThan(device.width >= 390 ? 140 : 250);
     expect(imageBox.width).toBeLessThanOrEqual(cardBox.width + 2);
 
     const wellnessGoal = page.locator(".goal-card").first();

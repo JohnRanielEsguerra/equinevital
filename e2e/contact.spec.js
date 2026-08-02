@@ -31,17 +31,17 @@ test("mocked success sends expected public fields once, exposes loading, and res
   await fillValidContact(page);
   await page.getByRole("button", { name: "Send Enquiry" }).click({ noWaitAfter: true });
   await expect(page.locator("#equinevital-contact-form")).toHaveAttribute("aria-busy", "true");
-  await expect(page.getByRole("button", { name: /Sending Enquiry/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Sending..." })).toBeDisabled();
   await page.locator("#equinevital-contact-form").dispatchEvent("submit");
   release();
-  await expect(page.locator("#form-status")).toContainText("Email sent");
+  await expect(page.locator("#form-status")).toContainText("Thank you. Your message has been sent.");
   expect(calls).toBe(1);
   expect(requestBody).toMatchObject({
     fullName: "Playwright Tester", email: "playwright@example.org",
     country: "Philippines", visitorType: "Horse Owner",
     helpTopic: "Product Guidance", consent: true, honeypot: ""
   });
-  expect(JSON.stringify(requestBody)).not.toMatch(/API_KEY|SMTP|RESEND|PASSWORD/i);
+  expect(JSON.stringify(requestBody)).not.toMatch(/API_KEY|SMTP|PASSWORD/i);
   await expect(page.getByLabel(/Full Name/)).toHaveValue("");
 });
 
@@ -76,6 +76,6 @@ test("browser bundles do not contain server-side secret references", async ({ re
   for (const file of ["contact-form.js", "script.js", "experiences.js"]) {
     const response = await request.get(`/${file}`);
     expect(response.ok()).toBeTruthy();
-    expect(await response.text()).not.toMatch(/RESEND_API_KEY|EMAIL_PROVIDER_API_KEY|SMTP_PASS/i);
+    expect(await response.text()).not.toMatch(/SMTP_(?:USER|PASS)|CONTACT_FROM_EMAIL/i);
   }
 });

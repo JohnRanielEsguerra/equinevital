@@ -16,7 +16,7 @@
     "test": "node --test tests/site.test.js tests/contact.test.js",
     "test:contact": "node --test tests/contact.test.js",
     "test:browser": "node scripts/browser-filter-test.js",
-    "test:contact-browser": "node scripts/contact-browser-test.js",
+    "test:contact-browser": "playwright test e2e/contact.spec.js --project=chromium",
     "test:science-browser": "node scripts/science-browser-test.js",
     "test:why-browser": "node scripts/why-browser-test.js",
     "test:experiences-browser": "node scripts/experiences-browser-test.js",
@@ -31,7 +31,8 @@
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "nodemailer": "^9.0.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.0",

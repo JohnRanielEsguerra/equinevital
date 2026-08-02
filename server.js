@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const net = require("node:net");
+const nodemailer = require("nodemailer");
 const { validateContact } = require("./contact-validation.js");
 
 const root = __dirname;
@@ -136,9 +137,11 @@ function originAllowed(request) {
 
 function emailConfigured() {
   return Boolean(
-    process.env.CONTACT_RECIPIENT_EMAIL &&
+    process.env.SMTP_HOST && process.env.SMTP_PORT &&
+    process.env.SMTP_USER && process.env.SMTP_PASS &&
+    process.env.CONTACT_TO_EMAIL &&
     process.env.CONTACT_FROM_EMAIL &&
-    (process.env.EMAIL_PROVIDER_API_KEY || process.env.RESEND_API_KEY)
+    ["true", "false"].includes(String(process.env.SMTP_SECURE).toLowerCase())
   );
 }
 
@@ -159,8 +162,8 @@ async function readJsonBody(request) {
 
 function buildEmail(value, submittedAt, requestId = "Not available") {
   const fields = [
-    ["Full Name", value.fullName],
-    ["Email Address", value.email],
+    ["Name", value.fullName],
+    ["Email", value.email],
     ["Phone or WhatsApp", value.phone || "Not provided"],
     ["Country", value.country],
     ["I Am A", value.visitorType],
@@ -172,53 +175,32 @@ function buildEmail(value, submittedAt, requestId = "Not available") {
     ["Message", value.message],
     ["Consent", "Confirmed"],
     ["Submission Time", submittedAt],
-    ["Source", "EquineVital Website Contact Form"],
+    ["Source", "Submitted via the EquineVital website."],
     ["Request ID", requestId]
   ];
   const text = fields.map(([label, content]) => `${label}:\n${content}`).join("\n\n");
-  const html = fields.map(([label, content]) => `<p><strong>${escapeHtml(label)}:</strong><br>${escapeHtml(content).replace(/\r?\n/g, "<br>")}</p>`).join("");
+  const html = `<h2>New EquineVital Website Enquiry</h2>${fields.map(([label, content]) => `<p><strong>${escapeHtml(label)}:</strong><br>${escapeHtml(content).replace(/\r?\n/g, "<br>")}</p>`).join("")}`;
   return { text, html };
 }
 
 async function deliverEmail(value, requestId) {
-  const apiKey = process.env.EMAIL_PROVIDER_API_KEY || process.env.RESEND_API_KEY;
-  const recipient = process.env.CONTACT_RECIPIENT_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!recipient || !apiKey || !from) throw Object.assign(new Error("Contact email is disabled"), { code: "CONTACT_EMAIL_DISABLED" });
+  if (!emailConfigured()) throw Object.assign(new Error("Contact email is disabled"), { code: "CONTACT_EMAIL_DISABLED" });
   const submittedAt = new Date().toISOString();
   const content = buildEmail(value, submittedAt, requestId);
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    const providerResponse = await fetch(process.env.EMAIL_PROVIDER_URL || "https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [recipient],
-        reply_to: value.email,
-        subject: `New EquineVital Website Enquiry — ${value.helpTopic}`,
-        text: content.text,
-        html: content.html
-      }),
-      signal: controller.signal
-    });
-    if (!providerResponse.ok) {
-      const providerBody = await providerResponse.text().catch(() => "");
-      const senderRejected = /sender|domain|verify|verification/i.test(providerBody);
-      const authenticationRejected = providerResponse.status === 401 || providerResponse.status === 403 ||
-        /unauthori[sz]ed|authentication|api.?key|permission/i.test(providerBody);
-      const code = senderRejected ? "EMAIL_SENDER_NOT_VERIFIED"
-        : authenticationRejected ? "EMAIL_PROVIDER_AUTHENTICATION_FAILED"
-          : "EMAIL_PROVIDER_REJECTED";
-      throw Object.assign(new Error("Provider rejected request"), { code, providerStatus: providerResponse.status });
-    }
-    const providerBody = await providerResponse.json().catch(() => ({}));
-    if (!providerBody.id) throw Object.assign(new Error("Provider response lacked acceptance ID"), { code: "INVALID_PROVIDER_RESPONSE" });
-    return providerBody.id;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT),
+    secure: String(process.env.SMTP_SECURE).toLowerCase() === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  return transporter.sendMail({
+    from: process.env.CONTACT_FROM_EMAIL,
+    to: process.env.CONTACT_TO_EMAIL,
+    replyTo: value.email,
+    subject: value.subject ? `EquineVital Website Enquiry: ${value.subject}` : `New EquineVital enquiry from ${value.fullName}`,
+    text: content.text,
+    html: content.html
+  });
 }
 
 async function handleContact(request, response, stores) {
@@ -232,7 +214,7 @@ async function handleContact(request, response, stores) {
     debug("request received");
     const body = await readJsonBody(request);
     const result = validateContact(body);
-    if (result.value.honeypot) return json(response, 202, { ok: true, message: "Enquiry accepted" }, requestId);
+    if (result.value.honeypot) return json(response, 200, { ok: true, success: true, message: "Your message has been sent successfully." }, requestId);
     if (!result.valid) {
       debug("validation failed; response 400");
       return json(response, 400, { ok: false, code: "CONTACT_VALIDATION_FAILED", fieldErrors: result.fieldErrors }, requestId);
@@ -252,7 +234,7 @@ async function handleContact(request, response, stores) {
     }
     const duplicateKey = crypto.createHash("sha256").update(JSON.stringify(result.value)).digest("hex");
     const previous = stores.recentSubmissions.get(duplicateKey);
-    if (previous && Date.now() - previous < 2 * 60 * 1000) return json(response, 202, { ok: true, message: "Enquiry accepted" }, requestId);
+    if (previous && Date.now() - previous < 2 * 60 * 1000) return json(response, 200, { ok: true, success: true, message: "Your message has been sent successfully." }, requestId);
 
     debug("email provider request started");
     await deliverEmail(result.value, requestId);
@@ -260,8 +242,8 @@ async function handleContact(request, response, stores) {
     const acceptedAt = Date.now();
     stores.recentSubmissions.set(duplicateKey, acceptedAt, acceptedAt + 2 * 60 * 1000, acceptedAt);
     console.info(JSON.stringify({ timestamp: new Date().toISOString(), requestId, code: "CONTACT_ACCEPTED", emailDomain: result.value.email.split("@")[1] }));
-    debug("response 202");
-    return json(response, 202, { ok: true, message: "Enquiry accepted" }, requestId);
+    debug("response 200");
+    return json(response, 200, { ok: true, success: true, message: "Your message has been sent successfully." }, requestId);
   } catch (error) {
     const code = error.status === 413 ? "CONTACT_PAYLOAD_TOO_LARGE"
       : error.status === 400 ? "CONTACT_INVALID_JSON"
@@ -279,7 +261,7 @@ async function handleContact(request, response, stores) {
         : code;
     const publicMessage = status === 503
       ? "Online form submission is temporarily unavailable. Please use one of our other contact options."
-      : "We could not send your enquiry at this time.";
+      : "Sorry, your message could not be sent. Please try again.";
     return json(response, status, { ok: false, code: publicCode, message: publicMessage }, requestId);
   }
 }

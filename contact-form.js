@@ -110,7 +110,7 @@
 
     submissionPending = true;
     submitButton.disabled = true;
-    submitButton.textContent = "Sending Enquiry…";
+    submitButton.textContent = "Sending...";
     form.setAttribute("aria-busy", "true");
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
@@ -133,7 +133,7 @@
       messageCounter.textContent = "0 / 2,000";
       status.className = "form-status success-state";
       status.setAttribute("role", "status");
-      status.innerHTML = '<h3 tabindex="-1"><span aria-hidden="true">✓</span> Email sent</h3><p>Thank you for contacting EquineVital. Your enquiry has been sent successfully, and we will reply as soon as possible.</p><p>For urgent questions, you may also contact us through WhatsApp.</p>';
+      status.innerHTML = '<h3 tabindex="-1">Message sent</h3><p>Thank you. Your message has been sent.</p>';
       status.querySelector("h3").focus();
     } catch (error) {
       if (error.fieldErrors) {
@@ -162,7 +162,7 @@
             ? "The email service took too long to respond. Please try again."
             : localDevelopment && developmentMessages[error.code]
               ? developmentMessages[error.code]
-              : "We could not send your enquiry at this time. Please try again or contact EquineVital through WhatsApp.";
+              : "Sorry, your message could not be sent. Please try again.";
         status.className = "form-status error-state";
         status.setAttribute("role", "alert");
         status.innerHTML = `<h3 tabindex="-1">Unable to send</h3><p>${message}</p>`;

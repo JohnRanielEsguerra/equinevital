@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
+const nodemailer = require("nodemailer");
 const { validateContact } = require("../contact-validation.js");
 const {
   createServer, buildEmail, ExpiringStore, allowAttempt,
@@ -102,9 +103,10 @@ test("shared contact validation enforces every field purpose", () => {
 test("email templates contain plain and escaped HTML forms", () => {
   const contact = validateContact({ ...valid, product: "IceWave", selectedArea: "Shoulder" }).value;
   const email = buildEmail(contact, "2026-07-27T00:00:00.000Z", "request-test-1");
-  assert.match(email.text, /Full Name:\nMaria Santos/);
+  assert.match(email.text, /Name:\nMaria Santos/);
   assert.match(email.text, /Consent:\nConfirmed/);
-  assert.match(email.html, /EquineVital Website Contact Form/);
+  assert.match(email.html, /New EquineVital Website Enquiry/);
+  assert.match(email.html, /Submitted via the EquineVital website\./);
   assert.match(email.text, /Request ID:\nrequest-test-1/);
   assert.match(email.text, /Product:\nIceWave/);
   assert.match(email.text, /Selected Area:\nShoulder/);
@@ -149,26 +151,31 @@ test("forwarding headers are ignored by default and strictly parsed when trusted
 });
 
 test("contact API validates, blocks honeypots, rate limits, and checks provider acceptance", async (t) => {
-  const originalFetch = global.fetch;
+  const originalCreateTransport = nodemailer.createTransport;
   const originalEnv = { ...process.env };
   let providerCalls = 0;
   let providerRequest;
-  global.fetch = async (url, options) => {
+  let rejectDelivery = false;
+  nodemailer.createTransport = (transportOptions) => ({ sendMail: async (mailOptions) => {
     providerCalls += 1;
-    providerRequest = { url, options, body: JSON.parse(options.body) };
-    return { ok: true, json: async () => ({ id: "accepted_test_123" }), text: async () => "" };
-  };
+    providerRequest = { transportOptions, mailOptions };
+    if (rejectDelivery) throw new Error("Mock SMTP rejection");
+    return { messageId: "accepted_test_123" };
+  } });
   Object.assign(process.env, {
-    EMAIL_PROVIDER_API_KEY: "test-secret",
-    CONTACT_RECIPIENT_EMAIL: "equinevitalhealth@gmail.com",
+    SMTP_HOST: "smtp.test.example",
+    SMTP_PORT: "587",
+    SMTP_SECURE: "false",
+    SMTP_USER: "contact@verified.example",
+    SMTP_PASS: "test-secret",
+    CONTACT_TO_EMAIL: "equinevitalhealth@gmail.com",
     CONTACT_FROM_EMAIL: "EquineVital Website <contact@verified.example>",
-    EMAIL_PROVIDER_URL: "https://provider.test/emails",
     TRUST_PROXY: "true"
   });
   const server = createServer().listen(0);
   t.after(() => {
     server.close();
-    global.fetch = originalFetch;
+    nodemailer.createTransport = originalCreateTransport;
     process.env = originalEnv;
   });
 
@@ -177,22 +184,26 @@ test("contact API validates, blocks honeypots, rate limits, and checks provider 
   assert.equal(invalid.body.code, "CONTACT_VALIDATION_FAILED");
 
   const bot = await request(server, { ...valid, honeypot: "spam" }, { "X-Forwarded-For": "192.0.2.2" });
-  assert.equal(bot.status, 202);
+  assert.equal(bot.status, 200);
   assert.equal(providerCalls, 0);
 
   const accepted = await request(server, valid, { "X-Forwarded-For": "192.0.2.3" });
-  assert.equal(accepted.status, 202);
+  assert.equal(accepted.status, 200);
   assert.equal(accepted.body.ok, true);
   assert.equal(providerCalls, 1);
-  assert.equal(providerRequest.body.to[0], "equinevitalhealth@gmail.com");
-  assert.equal(providerRequest.body.reply_to, valid.email);
-  assert.notEqual(providerRequest.body.from, valid.email);
+  assert.equal(providerRequest.mailOptions.to, "equinevitalhealth@gmail.com");
+  assert.equal(providerRequest.mailOptions.replyTo, valid.email);
+  assert.equal(providerRequest.mailOptions.from, "EquineVital Website <contact@verified.example>");
+  assert.notEqual(providerRequest.mailOptions.from, valid.email);
+  assert.deepEqual(providerRequest.transportOptions, {
+    host: "smtp.test.example", port: 587, secure: false,
+    auth: { user: "contact@verified.example", pass: "test-secret" }
+  });
 
-  const requiredSettings = ["CONTACT_RECIPIENT_EMAIL", "CONTACT_FROM_EMAIL", "EMAIL_PROVIDER_API_KEY"];
+  const requiredSettings = ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASS", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL"];
   for (const [index, setting] of requiredSettings.entries()) {
     const configuredValue = process.env[setting];
     delete process.env[setting];
-    if (setting === "EMAIL_PROVIDER_API_KEY") delete process.env.RESEND_API_KEY;
     const callsBeforeDisabled = providerCalls;
     const unconfigured = await request(server, valid, { "X-Forwarded-For": `192.0.2.${4 + index}` });
     assert.equal(unconfigured.status, 503);
@@ -202,23 +213,18 @@ test("contact API validates, blocks honeypots, rate limits, and checks provider 
     process.env[setting] = configuredValue;
   }
 
-  global.fetch = async () => ({ ok: false, status: 401, text: async () => '{"message":"Invalid API key"}' });
+  rejectDelivery = true;
   process.env.NODE_ENV = "production";
   const authRejected = await request(server, { ...valid, email: "auth@valid.example" }, { "X-Forwarded-For": "192.0.2.8" });
   assert.equal(authRejected.status, 502);
   assert.equal(authRejected.body.code, "CONTACT_DELIVERY_FAILED");
 
-  global.fetch = async () => ({ ok: false, text: async () => '{"message":"Sender domain is not verified"}' });
   const senderRejected = await request(server, { ...valid, email: "sender@valid.example" }, { "X-Forwarded-For": "192.0.2.9" });
   assert.equal(senderRejected.status, 502);
   assert.equal(senderRejected.body.code, "CONTACT_DELIVERY_FAILED");
   assert.ok(senderRejected.headers["content-security-policy"].includes("script-src 'self'"));
   assert.equal(senderRejected.headers["x-frame-options"], "DENY");
-  global.fetch = async (url, options) => {
-    providerCalls += 1;
-    providerRequest = { url, options, body: JSON.parse(options.body) };
-    return { ok: true, json: async () => ({ id: "accepted_test_123" }), text: async () => "" };
-  };
+  rejectDelivery = false;
 
   for (let index = 0; index < 3; index += 1) {
     await request(server, { ...valid, email: `rate${index}@valid.example`, message: `A meaningful rate limit enquiry number ${index}.` }, { "X-Forwarded-For": "192.0.2.10" });
@@ -300,4 +306,17 @@ test("Vercel contact function exports a directly runnable Node handler", async (
   const response = await rawRequest(server, { method: "GET" });
   assert.equal(response.status, 405);
   assert.equal(response.body.code, "METHOD_NOT_ALLOWED");
+});
+
+test("frontend delivery remains domain-independent and contains no SMTP credentials", () => {
+  const fs = require("node:fs");
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const frontend = ["contact-form.js", "script.js", "index.html"]
+    .map((file) => fs.readFileSync(require.resolve(`../${file}`), "utf8")).join("\n");
+  assert.match(frontend, /fetch\("\/api\/contact"/);
+  assert.doesNotMatch(frontend, /https?:\/\/[^\s"']*vercel\.app/i);
+  assert.doesNotMatch(frontend, /SMTP_(?:USER|PASS)|CONTACT_FROM_EMAIL/);
+  assert.equal((html.match(/<form\b/g) || []).length, 1);
+  assert.match(html, /class="form-honeypot"/);
+  assert.match(html, /aria-live="polite"/);
 });

@@ -731,8 +731,48 @@ dialog{width:min(calc(100% - 2rem),620px);max-height:calc(100dvh - 2rem);padding
 .product-card__close{position:absolute;top:.65rem;right:.65rem;display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(5,31,25,.45);color:#fff;font-size:1.45rem;cursor:pointer}.product-card__close:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:899px){.interactive-product-card:not(.is-active) .product-card__details{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px)}.interactive-product-card.is-active .product-card__details{opacity:1;visibility:visible;pointer-events:auto;transform:none}.interactive-product-card:not(.is-active) .product-card__media img{transform:none}.interactive-product-card.is-active .product-card__media img{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.interactive-product-card,.interactive-product-card .product-card__media img,.product-card__details,.product-card__toggle span{transition:none!important}.interactive-product-card:hover,.interactive-product-card:focus-within,.interactive-product-card.is-active{transform:none}}
+/* Compact product catalogs: mobile only. Desktop product geometry remains unchanged. */
+@media (max-width:899px){
+  [data-product-group="horses"] .product-grid,
+  #riders .rider-catalog-grid{display:grid;grid-template-columns:1fr;gap:1rem;align-items:stretch}
+  [data-product-group="horses"] .interactive-product-card,
+  #riders .interactive-product-card{height:100%;min-height:340px}
+  [data-product-group="horses"] .product-card__media,
+  #riders .product-card__media{bottom:112px}
+  [data-product-group="horses"] .product-card__summary,
+  #riders .product-card__summary{min-height:112px;padding:.7rem .85rem .6rem;background:linear-gradient(145deg,#123c31,#092b23)}
+  [data-product-group="horses"] .product-card__audience,
+  #riders .product-card__audience{font-size:13px!important;line-height:1.25;letter-spacing:.04em}
+  [data-product-group="horses"] .product-card__title,
+  #riders .product-card__title{margin:.15rem 0 0;font-size:16px;line-height:1.2}
+  [data-product-group="horses"] .product-card__category,
+  #riders .product-card__category{display:none}
+  [data-product-group="horses"] .product-card__toggle,
+  #riders .product-card__toggle{min-width:44px;min-height:44px;margin-top:.15rem;padding:.35rem 0;font-size:14px;line-height:1;text-transform:none}
+  [data-product-group="horses"] .audience-badge,
+  #riders .audience-badge{display:none}
+  [data-product-group="horses"] .product-card__details,
+  #riders .product-card__details{overflow-y:auto;overscroll-behavior:contain;padding:.75rem}
+  [data-product-group="horses"] .product-card__details-inner,
+  #riders .product-card__details-inner{padding-top:2.75rem}
+  [data-product-group="horses"] .product-card__details-inner>p:not(.product-card__audience),
+  #riders .product-card__details-inner>p:not(.product-card__audience){font-size:16px;line-height:1.5}
+  [data-product-group="horses"] .product-card__actions .button,
+  #riders .product-card__actions .button{font-size:14px}
+}
+@media (min-width:390px) and (max-width:899px){
+  [data-product-group="horses"] .product-grid,
+  #riders .rider-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  [data-product-group="horses"] .interactive-product-card,
+  #riders .interactive-product-card{min-width:0;min-height:300px}
+  [data-product-group="horses"] .product-card__media,
+  #riders .product-card__media{bottom:124px}
+  [data-product-group="horses"] .product-card__summary,
+  #riders .product-card__summary{min-height:124px;padding:.65rem .7rem .55rem}
+}
 @media (hover:hover) and (pointer:fine){.video-guide:hover{border-color:rgba(185,146,82,.65);box-shadow:0 12px 26px rgba(20,42,34,.1);transform:translateY(-2px)}.video-guide:hover .video-guide__icon{background:var(--forest);color:#fff;transform:scale(1.04)}.video-guide__button:hover .video-guide__arrow{transform:translateX(4px)}}
 .video-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:1rem;visibility:hidden;opacity:0;pointer-events:none;transition:opacity 180ms ease,visibility 180ms ease}.video-modal.is-open{visibility:visible;opacity:1;pointer-events:auto}.video-modal__backdrop{position:absolute;inset:0;background:rgba(5,14,15,.82);backdrop-filter:blur(8px)}.video-modal__panel{position:relative;z-index:1;width:min(960px,100%);max-height:calc(100dvh - 2rem);overflow:auto;border-radius:20px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.35);transform:translateY(8px);transition:transform 180ms ease}.video-modal.is-open .video-modal__panel{transform:none}.video-modal__header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border-bottom:1px solid var(--line)}.video-modal__header h2{min-width:0;margin:0;color:var(--forest);font-size:clamp(1.15rem,3vw,1.55rem);overflow-wrap:anywhere}.video-modal__close{display:grid;flex:0 0 44px;width:44px;height:44px;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--cream);color:var(--forest);font-size:1.65rem;line-height:1;cursor:pointer}.video-modal__frame{aspect-ratio:16/9;background:#000}.video-modal__frame iframe{display:block;width:100%;height:100%;border:0}.video-modal-open{overflow:hidden}
 @media (max-width:620px){.video-guides{padding:1rem}.video-guide{grid-template-columns:42px minmax(0,1fr);align-items:start;padding:.9rem}.video-guide__icon{width:42px;height:42px}.video-guide__button{grid-column:1/-1;width:100%;min-height:48px;margin-top:.15rem}.video-modal{padding:.5rem}.video-modal__panel{max-height:calc(100dvh - 1rem);border-radius:14px}.video-modal__header{padding:.6rem .7rem}}
 @media (max-width:350px){.video-guide{grid-template-columns:1fr}.video-guide__icon{margin-bottom:.1rem}.video-guide__button{grid-column:1}}
 @media (prefers-reduced-motion:reduce){.video-guide,.video-guide__icon,.video-guide__arrow,.video-modal,.video-modal__panel{transition:none!important}.video-guide:hover,.video-guide:hover .video-guide__icon{transform:none}}
+.form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
