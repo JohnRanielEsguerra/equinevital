@@ -5,7 +5,7 @@ const nodemailer = require("nodemailer");
 const { validateContact } = require("../contact-validation.js");
 const {
   createServer, buildEmail, ExpiringStore, allowAttempt,
-  clientIp, requestProtocol
+  clientIp, requestProtocol, deliverEmail
 } = require("../server.js");
 const vercelContactHandler = require("../api/contact.js");
 
@@ -232,6 +232,46 @@ test("contact API validates, blocks honeypots, rate limits, and checks provider 
   const limited = await request(server, { ...valid, email: "rate4@valid.example", message: "A meaningful fourth rate limit enquiry." }, { "X-Forwarded-For": "192.0.2.10" });
   assert.equal(limited.status, 429);
   assert.equal(limited.body.code, "CONTACT_RATE_LIMITED");
+});
+
+test("SMTP failure diagnostics are useful and redact credentials", async (t) => {
+  const originalCreateTransport = nodemailer.createTransport;
+  const originalEnv = { ...process.env };
+  const originalError = console.error;
+  const logs = [];
+  Object.assign(process.env, {
+    SMTP_HOST: " smtp.gmail.com ", SMTP_PORT: " 465 ", SMTP_SECURE: " TRUE ",
+    SMTP_USER: "owner@example.com", SMTP_PASS: "super-secret-app-password",
+    CONTACT_TO_EMAIL: "inbox@example.com",
+    CONTACT_FROM_EMAIL: " EquineVital Website <owner@example.com> "
+  });
+  nodemailer.createTransport = (options) => ({
+    sendMail: async (mail) => {
+      assert.deepEqual(options, {
+        host: "smtp.gmail.com", port: 465, secure: true,
+        auth: { user: "owner@example.com", pass: "super-secret-app-password" }
+      });
+      assert.equal(mail.from, "EquineVital Website <owner@example.com>");
+      throw Object.assign(new Error("Authentication failed for super-secret-app-password"), {
+        code: "EAUTH", command: "AUTH PLAIN", responseCode: 535
+      });
+    }
+  });
+  console.error = (line) => logs.push(JSON.parse(line));
+  t.after(() => {
+    nodemailer.createTransport = originalCreateTransport;
+    console.error = originalError;
+    process.env = originalEnv;
+  });
+
+  await assert.rejects(() => deliverEmail(valid, "safe-log-test"), { code: "EAUTH" });
+  const failure = logs.find((entry) => entry.code === "CONTACT_SMTP_SEND_FAILED");
+  assert.deepEqual(failure.error, {
+    name: "Error", code: "EAUTH", command: "AUTH PLAIN", responseCode: 535,
+    message: "Authentication failed for [SMTP_PASS_REDACTED]"
+  });
+  assert.deepEqual(Object.values(failure.smtpEnvironment), [true, true, true, true, true, true, true]);
+  assert.doesNotMatch(JSON.stringify(failure), /super-secret-app-password/);
 });
 
 test("spoofed forwarding headers cannot bypass the default IP limit", () => {

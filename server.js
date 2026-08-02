@@ -135,14 +135,57 @@ function originAllowed(request) {
   }
 }
 
+const SMTP_ENV_NAMES = Object.freeze([
+  "SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASS",
+  "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL"
+]);
+
+function smtpEnvironmentPresence() {
+  return Object.fromEntries(SMTP_ENV_NAMES.map((name) => [name, Boolean(String(process.env[name] || "").trim())]));
+}
+
+function smtpConfig() {
+  const presence = smtpEnvironmentPresence();
+  const port = Number(String(process.env.SMTP_PORT || "").trim());
+  const secureValue = String(process.env.SMTP_SECURE || "").trim().toLowerCase();
+  const valid = Object.values(presence).every(Boolean) &&
+    Number.isInteger(port) && port > 0 && port <= 65535 &&
+    ["true", "false"].includes(secureValue);
+  return {
+    valid,
+    presence,
+    transport: {
+      host: String(process.env.SMTP_HOST || "").trim(),
+      port,
+      secure: secureValue === "true",
+      auth: {
+        user: String(process.env.SMTP_USER || "").trim(),
+        // Keep the password byte-for-byte as configured; never trim or log it.
+        pass: process.env.SMTP_PASS
+      }
+    },
+    from: String(process.env.CONTACT_FROM_EMAIL || "").trim(),
+    to: String(process.env.CONTACT_TO_EMAIL || "").trim()
+  };
+}
+
 function emailConfigured() {
-  return Boolean(
-    process.env.SMTP_HOST && process.env.SMTP_PORT &&
-    process.env.SMTP_USER && process.env.SMTP_PASS &&
-    process.env.CONTACT_TO_EMAIL &&
-    process.env.CONTACT_FROM_EMAIL &&
-    ["true", "false"].includes(String(process.env.SMTP_SECURE).toLowerCase())
-  );
+  return smtpConfig().valid;
+}
+
+function contactLog(level, requestId, code, details = {}) {
+  console[level](JSON.stringify({ timestamp: new Date().toISOString(), requestId, code, ...details }));
+}
+
+function sanitizeSmtpMessage(error) {
+  let message = String(error && error.message || "SMTP delivery failed").replace(/[\r\n\t]+/g, " ").slice(0, 500);
+  for (const name of SMTP_ENV_NAMES) {
+    const value = process.env[name];
+    if (value) message = message.split(value).join(`[${name}_REDACTED]`);
+  }
+  return message
+    .replace(/(auth(?:entication)?|password|pass|credential|token)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]")
+    .replace(/(?:user|username)\s*[:=]\s*[^\s,;]+/gi, "user=[REDACTED]");
 }
 
 async function readJsonBody(request) {
@@ -184,23 +227,39 @@ function buildEmail(value, submittedAt, requestId = "Not available") {
 }
 
 async function deliverEmail(value, requestId) {
-  if (!emailConfigured()) throw Object.assign(new Error("Contact email is disabled"), { code: "CONTACT_EMAIL_DISABLED" });
+  const config = smtpConfig();
+  if (!config.valid) throw Object.assign(new Error("Contact email is disabled"), { code: "CONTACT_EMAIL_DISABLED" });
+  contactLog("info", requestId, "CONTACT_SMTP_CONFIG_VALID");
   const submittedAt = new Date().toISOString();
   const content = buildEmail(value, submittedAt, requestId);
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: String(process.env.SMTP_SECURE).toLowerCase() === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-  });
-  return transporter.sendMail({
-    from: process.env.CONTACT_FROM_EMAIL,
-    to: process.env.CONTACT_TO_EMAIL,
-    replyTo: value.email,
-    subject: value.subject ? `EquineVital Website Enquiry: ${value.subject}` : `New EquineVital enquiry from ${value.fullName}`,
-    text: content.text,
-    html: content.html
-  });
+  contactLog("info", requestId, "CONTACT_SMTP_CONNECTING");
+  const transporter = nodemailer.createTransport(config.transport);
+  contactLog("info", requestId, "CONTACT_SMTP_SEND_ATTEMPT");
+  try {
+    const result = await transporter.sendMail({
+      // Nodemailer supports both a bare address and `Display Name <address>` here.
+      from: config.from,
+      to: config.to,
+      replyTo: value.email,
+      subject: value.subject ? `EquineVital Website Enquiry: ${value.subject}` : `New EquineVital enquiry from ${value.fullName}`,
+      text: content.text,
+      html: content.html
+    });
+    contactLog("info", requestId, "CONTACT_SMTP_SEND_SUCCESS");
+    return result;
+  } catch (error) {
+    contactLog("error", requestId, "CONTACT_SMTP_SEND_FAILED", {
+      error: {
+        name: error && error.name || null,
+        code: error && error.code || null,
+        command: error && error.command || null,
+        responseCode: error && error.responseCode || null,
+        message: sanitizeSmtpMessage(error)
+      },
+      smtpEnvironment: config.presence
+    });
+    throw error;
+  }
 }
 
 async function handleContact(request, response, stores) {
@@ -222,7 +281,7 @@ async function handleContact(request, response, stores) {
     debug("validation passed");
     if (!emailConfigured()) {
       debug("CONTACT_EMAIL_DISABLED; provider not called; response 503");
-      console.error(JSON.stringify({ timestamp: new Date().toISOString(), requestId, code: "CONTACT_EMAIL_DISABLED" }));
+      contactLog("error", requestId, "CONTACT_EMAIL_DISABLED", { smtpEnvironment: smtpEnvironmentPresence() });
       return json(response, 503, { ok: false, code: "CONTACT_UNAVAILABLE", message: "Online form submission is temporarily unavailable. Please use one of our other contact options." }, requestId);
     }
 
@@ -255,7 +314,7 @@ async function handleContact(request, response, stores) {
             : "CONTACT_DELIVERY_FAILED";
     const status = error.status || (code === "CONTACT_EMAIL_DISABLED" ? 503 : code === "CONTACT_DELIVERY_TIMEOUT" ? 504 : 502);
     debug(`${code}; provider status ${error.providerStatus || "not-called"}; response ${status}`);
-    console.error(JSON.stringify({ timestamp: new Date().toISOString(), requestId, code }));
+    contactLog("error", requestId, code);
     const publicCode = code === "CONTACT_EMAIL_DISABLED" ? "CONTACT_UNAVAILABLE"
       : process.env.NODE_ENV === "production" && status >= 500 ? "CONTACT_DELIVERY_FAILED"
         : code;
