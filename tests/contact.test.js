@@ -132,11 +132,13 @@ test("expiring stores remove stale entries and enforce their maximum size", () =
 
 test("forwarding headers are ignored by default and strictly parsed when trusted", () => {
   const originalTrustProxy = process.env.TRUST_PROXY;
+  const originalVercel = process.env.VERCEL;
   const request = {
     headers: { "x-forwarded-for": "192.0.2.10, 198.51.100.2", "x-forwarded-proto": "https" },
     socket: { remoteAddress: "127.0.0.1", encrypted: false }
   };
   delete process.env.TRUST_PROXY;
+  delete process.env.VERCEL;
   assert.equal(clientIp(request), "127.0.0.1");
   assert.equal(requestProtocol(request), "http");
   process.env.TRUST_PROXY = "true";
@@ -148,6 +150,35 @@ test("forwarding headers are ignored by default and strictly parsed when trusted
   assert.equal(requestProtocol(request), "http");
   if (originalTrustProxy === undefined) delete process.env.TRUST_PROXY;
   else process.env.TRUST_PROXY = originalTrustProxy;
+  if (originalVercel === undefined) delete process.env.VERCEL;
+  else process.env.VERCEL = originalVercel;
+});
+
+test("clientIp safely resolves trusted headers and nullable Vercel request fields", () => {
+  const originalTrustProxy = process.env.TRUST_PROXY;
+  const originalVercel = process.env.VERCEL;
+  process.env.TRUST_PROXY = "true";
+  delete process.env.VERCEL;
+  try {
+    assert.equal(clientIp({ headers: { "x-forwarded-for": "192.0.2.10" }, socket: null }), "192.0.2.10");
+    assert.equal(clientIp({ headers: { "x-forwarded-for": "bad, 198.51.100.4, 203.0.113.5" }, socket: null }), "198.51.100.4");
+    assert.equal(clientIp({ headers: { "x-forwarded-for": "bad", "x-real-ip": "203.0.113.8" }, socket: null }), "203.0.113.8");
+    assert.equal(clientIp({ headers: {}, socket: { remoteAddress: "127.0.0.1" } }), "127.0.0.1");
+    assert.equal(clientIp({ headers: {}, socket: null, connection: { remoteAddress: "2001:db8::1" } }), "2001:db8::1");
+    assert.equal(clientIp({ headers: {}, socket: null, connection: null }), "unknown");
+    assert.equal(clientIp({}), "unknown");
+    assert.equal(clientIp(null), "unknown");
+    assert.doesNotThrow(() => clientIp({ headers: null, socket: null, connection: null }));
+
+    process.env.TRUST_PROXY = "false";
+    process.env.VERCEL = "1";
+    assert.equal(clientIp({ headers: { "x-forwarded-for": "198.51.100.7" }, socket: null }), "198.51.100.7");
+  } finally {
+    if (originalTrustProxy === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = originalTrustProxy;
+    if (originalVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = originalVercel;
+  }
 });
 
 test("contact API validates, blocks honeypots, rate limits, and checks provider acceptance", async (t) => {
@@ -281,7 +312,9 @@ test("SMTP failure diagnostics are useful and redact credentials", async (t) => 
 
 test("spoofed forwarding headers cannot bypass the default IP limit", () => {
   const originalTrustProxy = process.env.TRUST_PROXY;
+  const originalVercel = process.env.VERCEL;
   delete process.env.TRUST_PROXY;
+  delete process.env.VERCEL;
   const attempts = new ExpiringStore();
   for (let index = 0; index < 3; index += 1) {
     const simulatedRequest = {
@@ -297,6 +330,8 @@ test("spoofed forwarding headers cannot bypass the default IP limit", () => {
   assert.equal(allowAttempt(attempts, clientIp(fourthRequest), 3, 1000, 3), false);
   if (originalTrustProxy === undefined) delete process.env.TRUST_PROXY;
   else process.env.TRUST_PROXY = originalTrustProxy;
+  if (originalVercel === undefined) delete process.env.VERCEL;
+  else process.env.VERCEL = originalVercel;
 });
 
 test("static pages include the required restrictive security headers", async (t) => {

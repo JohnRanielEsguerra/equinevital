@@ -102,7 +102,8 @@ function allowAttempt(store, key, maximum, windowMs, now = Date.now()) {
 }
 
 function trustProxyEnabled() {
-  return String(process.env.TRUST_PROXY || "").trim().toLowerCase() === "true";
+  return process.env.VERCEL === "1" ||
+    String(process.env.TRUST_PROXY || "").trim().toLowerCase() === "true";
 }
 
 function forwardedValues(header) {
@@ -112,10 +113,17 @@ function forwardedValues(header) {
 
 function clientIp(request) {
   if (trustProxyEnabled()) {
-    const forwarded = forwardedValues(request.headers["x-forwarded-for"]);
-    if (forwarded.length && forwarded.every((value) => net.isIP(value))) return forwarded[0];
+    const headers = request?.headers || {};
+    const forwardedIp = forwardedValues(headers["x-forwarded-for"]).find((value) => net.isIP(value));
+    if (forwardedIp) return forwardedIp;
+    const realIp = forwardedValues(headers["x-real-ip"]).find((value) => net.isIP(value));
+    if (realIp) return realIp;
   }
-  return request.socket.remoteAddress || "unknown";
+  const socketIp = request?.socket?.remoteAddress;
+  if (socketIp && net.isIP(socketIp)) return socketIp;
+  const connectionIp = request?.connection?.remoteAddress;
+  if (connectionIp && net.isIP(connectionIp)) return connectionIp;
+  return "unknown";
 }
 
 function requestProtocol(request) {
@@ -123,7 +131,7 @@ function requestProtocol(request) {
     const forwarded = forwardedValues(request.headers["x-forwarded-proto"]);
     if (forwarded.length === 1 && ["http", "https"].includes(forwarded[0].toLowerCase())) return forwarded[0].toLowerCase();
   }
-  return request.socket.encrypted ? "https" : "http";
+  return request?.socket?.encrypted || request?.connection?.encrypted ? "https" : "http";
 }
 
 function originAllowed(request) {
