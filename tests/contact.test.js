@@ -238,6 +238,7 @@ test("SMTP failure diagnostics are useful and redact credentials", async (t) => 
   const originalCreateTransport = nodemailer.createTransport;
   const originalEnv = { ...process.env };
   const originalError = console.error;
+  const originalInfo = console.info;
   const logs = [];
   Object.assign(process.env, {
     SMTP_HOST: " smtp.gmail.com ", SMTP_PORT: " 465 ", SMTP_SECURE: " TRUE ",
@@ -257,19 +258,23 @@ test("SMTP failure diagnostics are useful and redact credentials", async (t) => 
       });
     }
   });
+  console.info = () => { throw new Error("simulated logging failure"); };
   console.error = (line) => logs.push(JSON.parse(line));
   t.after(() => {
     nodemailer.createTransport = originalCreateTransport;
     console.error = originalError;
+    console.info = originalInfo;
     process.env = originalEnv;
   });
 
   await assert.rejects(() => deliverEmail(valid, "safe-log-test"), { code: "EAUTH" });
   const failure = logs.find((entry) => entry.code === "CONTACT_SMTP_SEND_FAILED");
-  assert.deepEqual(failure.error, {
-    name: "Error", code: "EAUTH", command: "AUTH PLAIN", responseCode: 535,
-    message: "Authentication failed for [SMTP_PASS_REDACTED]"
-  });
+  assert.equal(failure.error.name, "Error");
+  assert.equal(failure.error.code, "EAUTH");
+  assert.equal(failure.error.command, "AUTH PLAIN");
+  assert.equal(failure.error.responseCode, 535);
+  assert.equal(failure.error.message, "Authentication failed for [SMTP_PASS_REDACTED]");
+  assert.match(failure.error.stackLocation, /^at /);
   assert.deepEqual(Object.values(failure.smtpEnvironment), [true, true, true, true, true, true, true]);
   assert.doesNotMatch(JSON.stringify(failure), /super-secret-app-password/);
 });

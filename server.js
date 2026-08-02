@@ -1,4 +1,6 @@
-require("dotenv").config();
+// Vercel injects production configuration through process.env. Loading dotenv is
+// useful only for local development and must never participate in production.
+if (process.env.NODE_ENV !== "production") require("dotenv").config({ quiet: true });
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -141,7 +143,7 @@ const SMTP_ENV_NAMES = Object.freeze([
 ]);
 
 function smtpEnvironmentPresence() {
-  return Object.fromEntries(SMTP_ENV_NAMES.map((name) => [name, Boolean(String(process.env[name] || "").trim())]));
+  return Object.fromEntries(SMTP_ENV_NAMES.map((name) => [name, Boolean(process.env[name])]));
 }
 
 function smtpConfig() {
@@ -174,11 +176,20 @@ function emailConfigured() {
 }
 
 function contactLog(level, requestId, code, details = {}) {
-  console[level](JSON.stringify({ timestamp: new Date().toISOString(), requestId, code, ...details }));
+  // Diagnostics are deliberately fail-closed: logging must never affect delivery.
+  try {
+    const method = typeof console[level] === "function" ? console[level] : console.log;
+    if (typeof method !== "function") return;
+    method.call(console, JSON.stringify({ timestamp: new Date().toISOString(), requestId, code, ...details }));
+  } catch {
+    // Never throw from observability code.
+  }
 }
 
-function sanitizeSmtpMessage(error) {
-  let message = String(error && error.message || "SMTP delivery failed").replace(/[\r\n\t]+/g, " ").slice(0, 500);
+function sanitizeDiagnosticText(value, fallback) {
+  let message;
+  try { message = String(value || fallback); } catch { message = fallback; }
+  message = message.replace(/[\r\n\t]+/g, " ").slice(0, 500);
   for (const name of SMTP_ENV_NAMES) {
     const value = process.env[name];
     if (value) message = message.split(value).join(`[${name}_REDACTED]`);
@@ -186,6 +197,23 @@ function sanitizeSmtpMessage(error) {
   return message
     .replace(/(auth(?:entication)?|password|pass|credential|token)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]")
     .replace(/(?:user|username)\s*[:=]\s*[^\s,;]+/gi, "user=[REDACTED]");
+}
+
+function safeErrorProperty(error, property) {
+  try { return error && error[property] || null; } catch { return null; }
+}
+
+function safeErrorDetails(error) {
+  const stack = safeErrorProperty(error, "stack");
+  const stackLocation = stack && String(stack).split(/\r?\n/).slice(1).find((line) => line.trim().startsWith("at "));
+  return {
+    name: safeErrorProperty(error, "name"),
+    code: safeErrorProperty(error, "code"),
+    command: safeErrorProperty(error, "command"),
+    responseCode: safeErrorProperty(error, "responseCode"),
+    message: sanitizeDiagnosticText(safeErrorProperty(error, "message"), "Contact delivery failed"),
+    stackLocation: stackLocation ? sanitizeDiagnosticText(stackLocation.trim(), "unavailable") : null
+  };
 }
 
 async function readJsonBody(request) {
@@ -227,14 +255,18 @@ function buildEmail(value, submittedAt, requestId = "Not available") {
 }
 
 async function deliverEmail(value, requestId) {
+  contactLog("info", requestId, "CONTACT_DELIVER_EMAIL_ENTERED");
   const config = smtpConfig();
   if (!config.valid) throw Object.assign(new Error("Contact email is disabled"), { code: "CONTACT_EMAIL_DISABLED" });
   contactLog("info", requestId, "CONTACT_SMTP_CONFIG_VALID");
   const submittedAt = new Date().toISOString();
   const content = buildEmail(value, submittedAt, requestId);
   contactLog("info", requestId, "CONTACT_SMTP_CONNECTING");
+  contactLog("info", requestId, "CONTACT_TRANSPORT_CREATE_START");
   const transporter = nodemailer.createTransport(config.transport);
+  contactLog("info", requestId, "CONTACT_TRANSPORT_CREATE_SUCCESS");
   contactLog("info", requestId, "CONTACT_SMTP_SEND_ATTEMPT");
+  contactLog("info", requestId, "CONTACT_SENDMAIL_START");
   try {
     const result = await transporter.sendMail({
       // Nodemailer supports both a bare address and `Display Name <address>` here.
@@ -245,17 +277,12 @@ async function deliverEmail(value, requestId) {
       text: content.text,
       html: content.html
     });
+    contactLog("info", requestId, "CONTACT_SENDMAIL_SUCCESS");
     contactLog("info", requestId, "CONTACT_SMTP_SEND_SUCCESS");
     return result;
   } catch (error) {
     contactLog("error", requestId, "CONTACT_SMTP_SEND_FAILED", {
-      error: {
-        name: error && error.name || null,
-        code: error && error.code || null,
-        command: error && error.command || null,
-        responseCode: error && error.responseCode || null,
-        message: sanitizeSmtpMessage(error)
-      },
+      error: safeErrorDetails(error),
       smtpEnvironment: config.presence
     });
     throw error;
@@ -266,10 +293,11 @@ async function handleContact(request, response, stores) {
   const requestId = crypto.randomUUID();
   const development = process.env.NODE_ENV !== "production";
   const debug = (message) => { if (development) console.info(`[contact:${requestId}] ${message}`); };
-  if (request.method !== "POST") return json(response, 405, { ok: false, code: "METHOD_NOT_ALLOWED" }, requestId);
-  if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return json(response, 415, { ok: false, code: "UNSUPPORTED_MEDIA_TYPE" }, requestId);
-  if (!originAllowed(request)) return json(response, 403, { ok: false, code: "ORIGIN_REJECTED" }, requestId);
+  contactLog("info", requestId, "CONTACT_HANDLER_STARTED");
   try {
+    if (request.method !== "POST") return json(response, 405, { ok: false, code: "METHOD_NOT_ALLOWED" }, requestId);
+    if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return json(response, 415, { ok: false, code: "UNSUPPORTED_MEDIA_TYPE" }, requestId);
+    if (!originAllowed(request)) return json(response, 403, { ok: false, code: "ORIGIN_REJECTED" }, requestId);
     debug("request received");
     const body = await readJsonBody(request);
     const result = validateContact(body);
@@ -279,7 +307,11 @@ async function handleContact(request, response, stores) {
       return json(response, 400, { ok: false, code: "CONTACT_VALIDATION_FAILED", fieldErrors: result.fieldErrors }, requestId);
     }
     debug("validation passed");
-    if (!emailConfigured()) {
+    contactLog("info", requestId, "CONTACT_REQUEST_VALIDATED");
+    contactLog("info", requestId, "CONTACT_EMAIL_CONFIG_CHECK", { smtpEnvironment: smtpEnvironmentPresence() });
+    const configured = emailConfigured();
+    contactLog("info", requestId, "CONTACT_EMAIL_CONFIG_RESULT", { configured, smtpEnvironment: smtpEnvironmentPresence() });
+    if (!configured) {
       debug("CONTACT_EMAIL_DISABLED; provider not called; response 503");
       contactLog("error", requestId, "CONTACT_EMAIL_DISABLED", { smtpEnvironment: smtpEnvironmentPresence() });
       return json(response, 503, { ok: false, code: "CONTACT_UNAVAILABLE", message: "Online form submission is temporarily unavailable. Please use one of our other contact options." }, requestId);
@@ -314,7 +346,10 @@ async function handleContact(request, response, stores) {
             : "CONTACT_DELIVERY_FAILED";
     const status = error.status || (code === "CONTACT_EMAIL_DISABLED" ? 503 : code === "CONTACT_DELIVERY_TIMEOUT" ? 504 : 502);
     debug(`${code}; provider status ${error.providerStatus || "not-called"}; response ${status}`);
-    contactLog("error", requestId, code);
+    contactLog("error", requestId, code, {
+      error: safeErrorDetails(error),
+      smtpEnvironment: smtpEnvironmentPresence()
+    });
     const publicCode = code === "CONTACT_EMAIL_DISABLED" ? "CONTACT_UNAVAILABLE"
       : process.env.NODE_ENV === "production" && status >= 500 ? "CONTACT_DELIVERY_FAILED"
         : code;
