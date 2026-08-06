@@ -232,17 +232,17 @@ document.querySelectorAll("[data-shop-product]").forEach((link) => {
 const solutionFinder = document.querySelector(".solution-finder");
 if (solutionFinder) {
   const goals = [
-    ["Comfort", ["aculife","icewave"], "For comfortable movement and everyday horse routines."],
-    ["Recovery", ["icewave","x39","glutathione"], "For post-activity and recovery-focused routines."],
+    ["Comfort", ["aculife","icewave"], "For everyday comfort and active routines."],
+    ["Recovery", ["icewave","x39","glutathione"], "For post-activity routines and recovery-focused days."],
     ["Energy", ["energyEnhancer","cellergizeMorning"], "For active days and demanding rider schedules."],
-    ["Rest", ["aeon","cellergizeEvening"], "For calmer evening and rest-day routines."],
-    ["Performance Routine", ["x39","x49"], "For riders preparing for training and competition."],
-    ["Everyday Wellness", ["aculife","carnosine","glutathione"], "For practical, consistent wellness routines."]
+    ["Rest", ["aeon","cellergizeEvening"], "For evening routines, relaxation and rest."],
+    ["Performance Routine", ["x39","x49"], "For training, competition and active performance routines."],
+    ["Everyday Wellness", ["aculife","carnosine","glutathione"], "For simple daily wellness support."]
   ];
   const renderGoal = (index, animate = false) => {
     const [goal, keys, description] = goals[index];
     const result = solutionFinder.querySelector("[data-goal-result]");
-    result.innerHTML = `<header class="solution-result__header"><p class="goal-number">Selected goal</p><h3>${goal}</h3><p>${description}</p></header><div class="solution-result__products">${keys.map((key) => { const product = productDetails[key]; return `<article class="solution-product"><div class="solution-product__image"><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"></div><p class="solution-product__audience">${product.publicBadge}</p><h4>${product.productName}</h4><p>Explore this option as part of a ${goal.toLowerCase()} routine.</p><button class="button button-outline" type="button" data-product-details="${key}" aria-haspopup="dialog">View Product</button></article>`; }).join("")}</div>`;
+    result.innerHTML = `<header class="solution-result__header"><p class="goal-number">Selected goal</p><h3>${goal}</h3><p>${description}</p></header><div class="solution-result__products">${keys.map((key) => { const product = productDetails[key]; return `<article class="solution-product"><div class="solution-product__image"><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"></div><p class="solution-product__audience">${product.publicBadge}</p><h4>${product.productName}</h4><p>${product.benefits[0]}.</p><button class="button button-outline" type="button" data-product-details="${key}" aria-haspopup="dialog">View Product</button></article>`; }).join("")}</div>`;
     result.classList.toggle("is-updating", animate);
     if (animate) requestAnimationFrame(() => result.classList.remove("is-updating"));
   };
@@ -510,6 +510,7 @@ const productDrawerBackdrop = document.querySelector("#product-drawer-backdrop")
 const productDrawerContent = document.querySelector("#product-drawer-content");
 const productDrawerClose = productDrawer.querySelector(".drawer-close");
 const productDrawerShop = document.querySelector("#product-drawer-shop");
+const productModalSecondaryActions = document.querySelector("#product-modal-secondary-actions");
 const backgroundRegions = [...document.querySelectorAll("body > header, body > main, body > footer")];
 let productDrawerReturnFocus = null;
 let drawerTouchStartY = null;
@@ -640,40 +641,33 @@ function renderProductDrawer(productKey) {
   const product = productDetails[productKey];
   if (!product) throw new Error(`Missing product details for ${productKey}`);
   const audienceText = product.publicBadge || (product.audience === "horses" ? "For Horses" : "For Riders");
-  const guidanceTitle = product.placementType === "horse" ? "Horse Guidance" : product.placementType === "rider-and-horse" ? "Rider and Horse Guidance" : "Human Guidance";
   const [imageSrc, imageWidth, imageHeight] = product.image || ["", 1, 1];
-  const facts = product.quickFacts.map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`).join("");
-  const chips = product.bestFor.map((item) => `<li>${item}</li>`).join("");
-  const faqs = product.faqs.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join("");
-  const resources = product.resources.length
-    ? product.resources.map(([label, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a></li>`).join("")
-    : "<li>Official information is currently unavailable.</li>";
-
   activeProductKey = productKey;
   activeTargetArea = null;
-  const contactCopy = product.guidanceType === "preparation"
-    ? "Have questions about preparation, serving directions or availability? Contact the EquineVital team."
-    : product.audience === "horses"
-      ? "Need help understanding placement for your horse? Contact the EquineVital team for the current approved guidance. For health concerns, consult your veterinarian or qualified animal-care professional."
-      : "Need help selecting a placement or understanding the current official instructions? Contact the EquineVital team.";
+  const isPatch = product.type === "patch";
+  const tabThree = isPatch ? "Placement" : "Details";
+  const benefits = product.benefits.map((item) => `<li>${item}</li>`).join("");
+  const steps = product.usage.map((item, index) => `<li><span>${String(index + 1).padStart(2, "0")}</span><p>${item}</p></li>`).join("");
+  const cautions = product.cautions.map((item) => `<li>${item}</li>`).join("");
+  const faqs = product.modalFaqs.map(([question, answer], index) => `<div class="product-faq"><h4><button type="button" aria-expanded="false" aria-controls="product-faq-${index}">${question}<span aria-hidden="true">+</span></button></h4><div id="product-faq-${index}" hidden><p>${answer}</p></div></div>`).join("");
+  const placement = isPatch ? `<div class="product-placement-layout">
+    <figure class="product-modal-placement">${product.placementImage ? `<button type="button" class="placement-zoom-button" aria-expanded="false" aria-label="Enlarge ${product.productName} placement reference"><img src="${product.placementImage}" alt="${product.productName} placement and use reference" loading="lazy"></button>` : `<div class="placement-unavailable">Official placement image unavailable</div>`}<figcaption>${product.placementText}</figcaption></figure>
+    <div><h3>Where to Place</h3><p>${product.placementText}</p><h3>How to Apply</h3><ol class="modal-steps compact">${steps}</ol><details class="before-use"><summary>Before You Use It</summary><ul>${cautions}</ul></details><div class="drawer-actions"><a class="text-button" href="${product.placementSourceUrl}" target="_blank" rel="noopener noreferrer">View Placement Guide</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}" data-contact-topic="Placement Guidance">Ask About Placement</button></div></div>
+  </div>` : `<div class="product-key-details"><h3>Key Details</h3><ul>${(product.details || []).map((item) => `<li>${item}</li>`).join("")}</ul><details class="before-use"><summary>Before You Use It</summary><ul>${cautions}</ul></details></div>`;
 
   productDrawerContent.innerHTML = `
-    <section class="drawer-product-header">
-      <div class="drawer-product-image">${imageSrc ? `<img src="${imageSrc}" alt="${product.productName} official product packaging." width="${imageWidth}" height="${imageHeight}">` : '<span class="image-fallback visible">Approved product image required</span>'}</div>
-      <div><span class="audience-badge drawer-audience-badge${product.audience === "humans" ? " audience-badge-rider" : ""}">${audienceText}</span><h2 id="product-drawer-title">${product.name}</h2><p>${product.description}</p></div>
-    </section>
-    <section><h3>Quick Facts</h3><dl class="quick-facts">${facts}</dl><p class="drawer-note">Product positioning, descriptions and availability may vary by country.</p></section>
-    <section><h3>Overview</h3><p>${product.description}</p></section>
-    <section><h3>Best For</h3><ul class="detail-chips">${chips}</ul></section>
-    ${renderGuidance(product, productKey)}
-    <section><h3>${guidanceTitle}</h3><p>${product.guidance}</p></section>
-    <section><h3>Frequently Asked Questions</h3><div class="drawer-faqs">${faqs}</div></section>
-    <section><h3>Learn More</h3><ul class="resource-links">${resources}</ul></section>
-    <section class="drawer-contact"><h3>Questions About This Product?</h3><p>${contactCopy}</p><div class="drawer-actions"><button class="button" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Ask About This Product</button></div></section>`;
+    <header class="product-modal-hero"><div><span class="audience-badge drawer-audience-badge${product.audience === "humans" ? " audience-badge-rider" : ""}">${audienceText}</span><h2 id="product-drawer-title">${product.name}</h2><p>${product.summary}</p></div><div class="drawer-product-image">${imageSrc ? `<img src="${imageSrc}" alt="${product.productName} official product packaging." width="${imageWidth}" height="${imageHeight}">` : '<span class="image-fallback visible">Approved product image required</span>'}</div></header>
+    <div class="product-modal-tabs" role="tablist" aria-label="${product.productName} information"><button role="tab" aria-selected="true" aria-controls="product-tab-overview" type="button">Overview</button><button role="tab" aria-selected="false" aria-controls="product-tab-use" type="button">How to Use</button><button role="tab" aria-selected="false" aria-controls="product-tab-detail" type="button">${tabThree}</button><button role="tab" aria-selected="false" aria-controls="product-tab-faqs" type="button">FAQs</button></div>
+    <section class="product-tab-panel" id="product-tab-overview" role="tabpanel"><div class="modal-overview-grid"><div><h3>What It Is</h3><p>${product.summary}</p><h3>Who It’s For</h3><p>${product.whoItsFor}</p></div><div><h3>Why People Explore It</h3><ul class="detail-chips">${benefits}</ul></div></div></section>
+    <section class="product-tab-panel" id="product-tab-use" role="tabpanel" hidden><h3>How to Use</h3><ol class="modal-steps">${steps}</ol><details class="before-use"><summary>Before You Use It</summary><ul>${cautions}</ul></details></section>
+    <section class="product-tab-panel" id="product-tab-detail" role="tabpanel" hidden>${placement}</section>
+    <section class="product-tab-panel" id="product-tab-faqs" role="tabpanel" hidden><h3>Common Questions</h3><div class="drawer-faqs">${faqs}</div><p class="drawer-note">Guidance and availability may vary by country. Verified ${product.lastVerified}.</p><a class="text-button" href="${product.productSourceUrl}" target="_blank" rel="noopener noreferrer">View Official Product Source</a></section>`;
+
+  productModalSecondaryActions.innerHTML = `<button class="button button-outline" type="button" data-drawer-contact="${productKey}" data-contact-topic="Product Guidance">Ask EquineVital</button>${isPatch ? `<button class="text-button" type="button" data-drawer-contact="${productKey}" data-contact-topic="Placement Guidance">Ask About Placement</button>` : ""}`;
 
   productDrawerShop.href = product.shopUrl;
-  productDrawerShop.textContent = product.shopLabel;
-  productDrawerShop.setAttribute("aria-label", `${product.shopLabel} with EquineVital`);
+  productDrawerShop.textContent = "Shop Product";
+  productDrawerShop.setAttribute("aria-label", `Shop ${product.productName} with EquineVital`);
 }
 
 function openProductDrawer(trigger) {
@@ -715,12 +709,53 @@ function closeProductDrawer({ restoreFocus = true, onClosed } = {}) {
   else window.setTimeout(finish, 280);
 }
 
-document.querySelectorAll("[data-product-details]").forEach((trigger) => {
-  trigger.addEventListener("click", () => openProductDrawer(trigger));
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-product-details]");
+  if (trigger) openProductDrawer(trigger);
 });
 productDrawerClose.addEventListener("click", closeProductDrawer);
 productDrawerBackdrop.addEventListener("click", closeProductDrawer);
+productModalSecondaryActions.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-drawer-contact]");
+  if (!button) return;
+  const productKey = button.dataset.drawerContact || activeProductKey;
+  const product = productDetails[productKey];
+  const help = document.querySelector("#help");
+  const productInterest = document.querySelector("#product-interest");
+  const selectedArea = document.querySelector("#selected-area");
+  const inquirySubject = document.querySelector("#inquiry-subject");
+  const productAudience = document.querySelector("#product-audience");
+  const message = document.querySelector("#message");
+  const live = document.querySelector("#drawer-navigation-status");
+  const requestedTopic = button.dataset.contactTopic || product.contact.inquiryType;
+  productInterest.value = product.name;
+  productAudience.value = product.id === "icewave" ? "Rider" : product.publicBadge;
+  selectedArea.value = "";
+  inquirySubject.value = product.contact.subject;
+  help.value = requestedTopic;
+  if (!message.value.trim()) message.value = `${product.contact.subject}\n\n${product.contact.message}`;
+  closeProductDrawer({ restoreFocus: false, onClosed: () => {
+    document.querySelector("#contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    help.focus({ preventScroll: true });
+    live.textContent = `${product.name} selected. Contact form set to ${requestedTopic}.`;
+  }});
+});
 productDrawerContent.addEventListener("click", (event) => {
+  const tab = event.target.closest('[role="tab"]');
+  if (tab) {
+    const tabs = [...productDrawerContent.querySelectorAll('[role="tab"]')];
+    tabs.forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+    productDrawerContent.querySelectorAll('[role="tabpanel"]').forEach((panel) => { panel.hidden = panel.id !== tab.getAttribute("aria-controls"); });
+    tab.focus();
+    return;
+  }
+  const faqButton = event.target.closest(".product-faq button");
+  if (faqButton) {
+    const expanded = faqButton.getAttribute("aria-expanded") === "true";
+    faqButton.setAttribute("aria-expanded", String(!expanded));
+    productDrawerContent.querySelector(`#${faqButton.getAttribute("aria-controls")}`).hidden = expanded;
+    return;
+  }
   const staticZoomButton = event.target.closest(".placement-zoom-button");
   if (staticZoomButton) {
     const expanded = staticZoomButton.classList.toggle("is-expanded");
@@ -802,7 +837,8 @@ productDrawerContent.addEventListener("click", (event) => {
   productAudience.value = product.id === "icewave" ? (productDrawerContent.querySelector("#icewave-guide-audience")?.value || "Rider") : product.publicBadge;
   selectedArea.value = activeTargetArea?.label || "";
   inquirySubject.value = product.contact.subject;
-  help.value = product.contact.inquiryType;
+  const requestedTopic = contactButton.dataset.contactTopic || product.contact.inquiryType;
+  help.value = requestedTopic;
   if (!message.value.trim()) {
     message.value = `${product.contact.subject}\n\n${product.contact.message}${product.id === "icewave" ? `\nAudience: ${productAudience.value}` : ""}`;
   }
@@ -811,7 +847,7 @@ productDrawerContent.addEventListener("click", (event) => {
     onClosed: () => {
       document.querySelector("#contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       help.focus({ preventScroll: true });
-      live.textContent = `${product.name} selected. Contact form set to Product Guidance.`;
+      live.textContent = `${product.name} selected. Contact form set to ${requestedTopic}.`;
     }
   });
 });

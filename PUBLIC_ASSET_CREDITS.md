@@ -59,6 +59,12 @@ No portrait photographs are currently published in the “Trusted Experiences”
 
 ## Science section
 
+Updated 7 August 2026. The unified Science & Research section reuses three locally hosted, licensed photographs. No image is hotlinked and none depicts a LifeWave clinical study.
+
+- Phototherapy: `assets/images/science/horse-leg-examination-barbara-olsen.webp` — Barbara Olsen, Pexels License, source documented below.
+- Acupressure: `assets/images/testimonials/photos/horse-wellness.jpg` — Halise Nur Özcanlı, Pexels License, https://www.pexels.com/photo/close-up-of-horse-with-person-s-hand-in-stable-28644246/. Reused as general hand-and-horse educational imagery; it does not depict a treatment or study.
+- Light Science: `assets/images/science/usda-equine-thermography-calibration.jpg` — Christophe Paul / USDA, public domain, source documented below.
+
 ### `assets/images/science/horse-leg-examination-barbara-olsen.webp`
 
 - Original source page: https://www.pexels.com/photo/a-person-holding-the-brown-horse-7882317/
@@ -78,3 +84,6 @@ No portrait photographs are currently published in the “Trusted Experiences”
 - Local processing: Official Wikimedia Commons 1400 × 933 thumbnail.
 - Appears in: “The Science Behind Phototherapy” as an example of thermography equipment used in equine assessment.
 - Notes: The photograph does not show AcuLife testing. Thermography measures surface-temperature patterns and does not by itself diagnose pain or establish treatment effectiveness.
+## Product placement references
+
+- **LifeWave placement-guide front and back body visuals:** LifeWave official Patch Uses & Placement Guide, retrieved 7 August 2026 from `https://www.lifewave.com/lifewaveinc/home/patch-placement-guide`. Copyright LifeWave; retained locally only as supporting product-guidance assets. Local files: `assets/placement/official/lifewave-human-front.png` and `assets/placement/official/lifewave-human-back.png`.

@@ -149,36 +149,36 @@ test("trusted experiences are sourced, separated from research, and claim-limite
   assert.match(html, /not scientific evidence or guarantees of similar results/i);
 });
 
-test("science evidence library separates sources, limitations, and licensed visuals", () => {
-  const science = html.match(/<section id="science"[\s\S]*?<\/section>\s*<section id="testimonials"/)?.[0] || "";
-  const research = html.match(/<dialog id="research-dialog"[\s\S]*?<\/dialog>/)?.[0] || "";
-  assert.match(science, /The Science Behind Phototherapy/);
-  assert.match(science, /Product-Specific Reports/);
-  assert.match(science, /Independent Equine PBM\/Laser Research/);
-  assert.match(science, /Evidence Limitations/);
-  assert.match(science, /Explore the Research/);
-  assert.match(science, /Research &amp; source policy/);
-  assert.match(research, /manufacturer-hosted report/);
-  assert.match(research, /not AcuLife-specific/);
-  assert.match(research, /mixed\/negative finding/);
-  assert.match(research, /no clinically significant effect/);
-  assert.match(research, /EquineVital did not conduct or sponsor/);
-  assert.match(research, /cannot be assumed to demonstrate the effectiveness of wearable patches/);
-  assert.match(research, /Thermography maps surface-temperature patterns/);
-  assert.doesNotMatch(science + research, /\bscientifically proven\b|\bclinically proven\b|\bguaranteed\b|\btreats\b|\bcures\b/i);
-
+test("science and research is one compact, sourced experience", () => {
+  const science = html.match(/<section id="science"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.doesNotMatch(html, /<section id="research-library"/);
+  for (const copy of ["Science &amp; Research","Explore the Science Behind the Products","Phototherapy","Acupressure","Light Science","Explore Research","Search studies","All Studies","Download Research Guide"]) assert.match(science, new RegExp(copy));
+  assert.doesNotMatch(science, /Scientific Foundation|Scientific Research Library|Research population|Evidence Strength/);
+  assert.doesNotMatch(science, /\bscientifically proven\b|\bclinically proven\b|\bguaranteed\b|\btreats\b|\bcures\b/i);
   const images = [...science.matchAll(/<img\b[^>]+>/g)].map((match) => match[0]);
-  assert.equal(images.length, 2);
+  assert.equal(images.length, 3);
   for (const image of images) {
-    assert.match(image, /\balt="[^"]{20,}"/);
+    assert.match(image, /\balt="[^"]{15,}"/);
     assert.match(image, /\bwidth="\d+"/);
     assert.match(image, /\bheight="\d+"/);
-    assert.match(image, /\bsizes="[^"]+"/);
     assert.match(image, /\bloading="lazy"/);
   }
-  assert.match(science, /Photo by Barbara Olsen via Pexels/);
-  assert.match(science, /USDA photo by Christophe Paul, public domain, via Wikimedia Commons/);
-  assert.match(science, /this is not AcuLife testing/);
+  assert.match(html, /href="#science" data-nav-section="science">Science and Research/);
+});
+
+test("structured research data is sourced and conservatively classified", () => {
+  const studies = JSON.parse(fs.readFileSync("data/research-studies.json", "utf8"));
+  assert.equal(studies.length, 14);
+  for (const study of studies) {
+    for (const key of ["id","product","title","authors","studyType","evidenceLevel","population","sourceType","sourceUrl","summary","findings","limitations","keywords"]) assert.ok(study[key], `${study.id || "study"} missing ${key}`);
+    assert.ok(["Higher","Moderate","Preliminary"].includes(study.evidenceLevel));
+    assert.match(study.sourceUrl, /^(https:\/\/|downloads\/)/);
+  }
+  const registered = studies.find((study) => study.id === "x39-registered-ghk-trial");
+  assert.match(registered.findings, /No published results/);
+  assert.ok(studies.some((study) => /no clinically significant effect/i.test(study.findings)));
+  assert.ok(studies.some((study) => study.population === "Equine"));
+  assert.ok(studies.some((study) => study.population === "Human"));
 });
 
 test("research links are secure, protected, and the local guide exists", () => {

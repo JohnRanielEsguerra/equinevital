@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">Aeon · Verified Use Method</title><desc id="description">Temporary guidance without anatomical placement locations. EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</desc>
+  <rect width="1200" height="900" rx="36" fill="#f5f1e8"/><rect x="32" y="32" width="1136" height="836" rx="28" fill="#fff" stroke="#d8d9d2" stroke-width="3"/>
+  <text x="70" y="92" fill="#173f32" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="2">VERIFIED TEMPORARY GUIDANCE</text>
+  <text x="70" y="150" fill="#102f26" font-family="Georgia,serif" font-size="42" font-weight="700">Aeon · Verified Use Method</text>
+  <text x="70" y="192" fill="#53605a" font-family="Arial,sans-serif" font-size="24">Temporary guidance without anatomical placement locations</text>
+  
+    <g font-family="Arial,sans-serif">
+      <rect x="75" y="245" width="235" height="410" rx="24" fill="#eef3ef"/>
+      <circle cx="192" cy="335" r="54" fill="#173f32"/><text x="192" y="346" text-anchor="middle" fill="#fff" font-size="31" font-weight="700">1</text>
+      <text x="192" y="435" text-anchor="middle" fill="#173f32" font-size="24" font-weight="700">ONE PATCH</text>
+      <text x="192" y="480" text-anchor="middle" fill="#53605a" font-size="19">Follow the official</text><text x="192" y="509" text-anchor="middle" fill="#53605a" font-size="19">product quantity.</text>
+      <rect x="355" y="245" width="235" height="410" rx="24" fill="#eef3ef"/>
+      <circle cx="472" cy="335" r="54" fill="#6f542b"/><text x="472" y="346" text-anchor="middle" fill="#fff" font-size="31" font-weight="700">2</text>
+      <text x="472" y="435" text-anchor="middle" fill="#173f32" font-size="24" font-weight="700">PREPARE SKIN</text>
+      <text x="472" y="480" text-anchor="middle" fill="#53605a" font-size="19">Clean, dry and</text><text x="472" y="509" text-anchor="middle" fill="#53605a" font-size="19">undamaged skin.</text>
+      <rect x="635" y="245" width="235" height="410" rx="24" fill="#eef3ef"/>
+      <circle cx="752" cy="335" r="54" fill="#173f32"/><text x="752" y="346" text-anchor="middle" fill="#fff" font-size="31" font-weight="700">3</text>
+      <text x="752" y="435" text-anchor="middle" fill="#173f32" font-size="24" font-weight="700">CONFIRM LOCATION</text>
+      <text x="752" y="480" text-anchor="middle" fill="#53605a" font-size="19">Use the current</text><text x="752" y="509" text-anchor="middle" fill="#53605a" font-size="19">approved guide.</text>
+      <rect x="915" y="245" width="210" height="410" rx="24" fill="#eef3ef"/>
+      <circle cx="1020" cy="335" r="54" fill="#6f542b"/><text x="1020" y="346" text-anchor="middle" fill="#fff" font-size="31" font-weight="700">4</text>
+      <text x="1020" y="435" text-anchor="middle" fill="#173f32" font-size="24" font-weight="700">FOLLOW LABEL</text>
+      <text x="1020" y="480" text-anchor="middle" fill="#53605a" font-size="19">Observe current</text><text x="1020" y="509" text-anchor="middle" fill="#53605a" font-size="19">wear and cautions.</text>
+    </g>
+  <line x1="70" y1="776" x2="1130" y2="776" stroke="#d8d9d2"/>
+  <text x="70" y="820" fill="#53605a" font-family="Arial,sans-serif" font-size="18">EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</text>
+</svg>

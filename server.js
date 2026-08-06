@@ -382,7 +382,7 @@ function createServer(options = {}) {
   const publicFiles = new Set([
     "index.html", "styles.css", "drawer-guidance.css", "navigation.js", "navigation-scroll.js", "footer-controller.js", "shop-links.js",
     "product-data.js", "experiences-data.js", "experiences.js", "faq-search.js", "faq-knowledge.js",
-    "contact-validation.js", "script.js", "contact-form.js", "data/video-guides.json", "data/faqs.json"
+    "contact-validation.js", "script.js", "research-library.js", "contact-form.js", "data/video-guides.json", "data/faqs.json", "data/research-studies.json"
   ]);
   return http.createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);

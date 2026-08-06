@@ -24,6 +24,7 @@
   <script defer src="experiences-data.js"></script>
   <script defer src="contact-validation.js"></script>
   <script defer src="script.js"></script>
+  <script defer src="research-library.js"></script>
   <script defer src="experiences.js"></script>
   <script defer src="faq-search.js"></script>
   <script defer src="faq-knowledge.js"></script>
@@ -338,36 +339,33 @@
       </div>
     </section>
 
-    <section id="science" class="section dark science-section">
-      <div class="container science-layout">
-        <div class="science-copy">
-          <p class="eyebrow">Responsible education</p>
-          <h2>The Science Behind Phototherapy</h2>
-          <p class="lead">Equine light-therapy research includes different devices, doses and study designs. Product-specific patch reports must be considered separately from independent research involving active laser and photobiomodulation equipment.</p>
-          <figure class="science-figure science-figure-primary">
-            <img src="assets/images/science/horse-leg-examination-barbara-olsen.webp" alt="A person gently examining the front leg of a brown horse inside a stable" width="1400" height="2100" sizes="(min-width: 960px) 52vw, 100vw" loading="lazy">
-            <figcaption>Equine care and examination. Photo by Barbara Olsen via Pexels.</figcaption>
-          </figure>
+    <section id="science" class="science-center" aria-labelledby="science-title" aria-busy="true">
+      <div class="container">
+        <header class="science-center__intro"><p class="eyebrow">Science &amp; Research</p><h2 id="science-title">Explore the Science Behind the Products</h2><p>Learn about the principles behind the technology and explore product-specific studies, research and educational resources.</p><p class="science-center__helper">Search by product or topic to quickly find the information you need.</p></header>
+        <div class="science-topics" aria-label="Science topics">
+          <article><div class="science-image"><img src="assets/images/science/horse-leg-examination-barbara-olsen.webp" alt="A person examining a horse's leg in a stable" width="1400" height="2100" loading="lazy"></div><div><h3>Phototherapy</h3><p>Explore how light-based approaches are used in LifeWave product education.</p><a href="#science-research">Explore research</a></div></article>
+          <article><div class="science-image"><img src="assets/images/testimonials/photos/horse-wellness.jpg" alt="A person's hand resting gently near a horse in a stable" width="1200" height="1500" loading="lazy"></div><div><h3>Acupressure</h3><p>Learn how product placement may use points associated with acupressure principles.</p><a href="#placement">View placement guidance</a></div></article>
+          <article><div class="science-image"><img src="assets/images/science/usda-equine-thermography-calibration.jpg" alt="A USDA veterinary officer using scientific imaging equipment near a horse" width="1400" height="933" loading="lazy"></div><div><h3>Light Science</h3><p>Explore resources about light, biological response and related product research.</p><a href="#science-research">View studies</a></div></article>
         </div>
-        <div class="science-support">
-          <figure class="science-figure science-figure-thermal">
-            <img src="assets/images/science/usda-equine-thermography-calibration.jpg" alt="A USDA Veterinary Medical Officer using thermography equipment near a horse at an equine event" width="1400" height="933" sizes="(min-width: 960px) 42vw, 100vw" loading="lazy">
-            <figcaption>Example of thermography equipment used in equine assessment; this is not AcuLife testing. USDA photo by Christophe Paul, public domain, via Wikimedia Commons.</figcaption>
-          </figure>
-          <p class="thermal-note"><strong>What thermography can show:</strong> surface-temperature patterns. It does not by itself diagnose pain or demonstrate that a treatment is effective.</p>
+        <div id="science-research" class="science-research">
+          <div class="science-research__heading"><div><h3>Explore Research</h3><p>Search by product, study or topic.</p></div><div class="research-status" aria-live="polite"><strong id="research-count">Loading studies…</strong><span id="research-summary"></span></div></div>
+          <div class="research-toolbar" role="search">
+            <label class="research-search"><span>Search studies</span><input id="research-search" type="search" placeholder="Search studies…" autocomplete="off"></label>
+            <label><span>Product</span><select id="research-product"><option value="all">All Products</option><option>X39</option><option>IceWave</option><option>AcuLife</option><option>Y-Age Aeon</option><option>Y-Age Carnosine</option><option>Y-Age Glutathione</option><option>Energy Enhancer</option><option>General / Technology</option></select></label>
+            <label><span>Study type</span><select id="research-evidence"><option value="all">All Studies</option><option value="clinical">Clinical Studies</option><option value="pilot">Pilot Studies</option><option value="published">Published Research</option><option value="reports">Reports</option></select></label>
+          </div>
+          <div id="research-results" class="research-results"><p>Loading research records…</p></div>
+          <button id="research-more" class="button button-light research-more" type="button" hidden>View More Studies</button>
+          <p class="research-note">Research varies by study design and publication type. View the original source for full methods and findings.</p>
+          <div class="research-guide-actions"><a class="text-link" href="downloads/equine-phototherapy-research-guide.html">View Research Guide</a><a class="text-link" href="downloads/equine-phototherapy-research-guide.html" download>Download Research Guide</a></div>
         </div>
+        <p class="science-center__disclaimer">Research and educational information is provided for general information and does not replace veterinary or medical advice.</p>
       </div>
-      <div class="container science-evidence-grid" aria-label="Research evidence categories">
-        <article><span class="evidence-kicker">Category 1</span><h3>Product-Specific Reports</h3><p>Manufacturer-hosted AcuLife and IceWave material, clearly labelled and assessed with its limitations.</p></article>
-        <article><span class="evidence-kicker">Category 2</span><h3>Independent Equine PBM/Laser Research</h3><p>Peer-reviewed studies of active laser or light devices. These are not AcuLife-specific.</p></article>
-        <article><span class="evidence-kicker">Category 3</span><h3>Evidence Limitations</h3><p>Study quality, device differences, mixed findings and the limits of thermography and palpation.</p></article>
-      </div>
-      <div class="container science-actions">
-        <button class="button button-light" type="button" data-research-open>Explore the Research</button>
-        <button class="science-policy-link" type="button" data-research-open data-research-target="evidence-limitations">Research &amp; source policy</button>
-      </div>
-      <div class="container"><p class="disclaimer">The information provided is for general education and wellness support. These products are not intended to diagnose, treat, cure or prevent disease and are not a substitute for veterinary or medical care.</p></div>
     </section>
+
+    <dialog id="study-viewer" class="study-viewer" aria-labelledby="study-viewer-title">
+      <div class="study-viewer__shell"><header><div><p class="eyebrow">Source document</p><h2 id="study-viewer-title">Study</h2><p id="study-viewer-source"></p></div><button class="study-viewer__close" type="button" aria-label="Close study viewer">&times;</button></header><div class="study-viewer__actions"><a data-study-original target="_blank" rel="noopener noreferrer">Open original <span aria-hidden="true">↗</span></a><a data-study-download download>Download PDF</a></div><div class="study-viewer__frame"><iframe src="about:blank" title="PDF viewer"></iframe><p>PDF preview unavailable. Use “Open original” above.</p></div></div>
+    </dialog>
 
     <section id="testimonials" class="section trusted-experiences" aria-labelledby="trusted-experiences-title">
       <div class="trusted-experiences__inner">
@@ -586,6 +584,7 @@
     </div>
     <div id="product-drawer-content" class="drawer-content"></div>
     <div class="drawer-footer">
+      <div id="product-modal-secondary-actions" class="product-modal-secondary-actions"></div>
       <a id="product-drawer-shop" class="button" href="https://lifewave.com/joannawhittaker/store/products" target="_blank" rel="noopener noreferrer">Shop Product</a>
     </div>
   </aside>
