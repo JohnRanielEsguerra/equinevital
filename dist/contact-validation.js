@@ -9,7 +9,7 @@
   const helpTopics = Object.freeze([
     "AcuLife", "IceWave", "Product Guidance", "Horse Wellness Routine",
     "Rider Wellness", "Placement Guidance", "Ordering", "Product Availability",
-    "Partnership Opportunity", "Other"
+    "Partnership Opportunity", "General Enquiry", "Other"
   ]);
   const placeholderEmails = new Set(["example@example.com", "email@email.com", "test@test.com"]);
   const contextLimits = Object.freeze({

@@ -166,7 +166,7 @@ function isValidVideoIdentity(provider, id) {
 
 function isValidVideoRecord(record, seen) {
   if (!record || typeof record !== "object") return false;
-  const requiredText = ["title", "source", "category", "description", "duration"];
+  const requiredText = ["title", "source", "category", "description", "duration", "thumbnail"];
   if (requiredText.some((key) => typeof record[key] !== "string" || !record[key].trim())) return false;
   if (!isValidVideoIdentity(record.provider, record.videoId)) return false;
   if (seen.has(`${record.provider}:${record.videoId}`)) return false;
@@ -204,7 +204,7 @@ if (videoGuideList && videoModal) {
       videoGuideList.innerHTML = videos.map((record) => {
         const video = Object.fromEntries(Object.entries(record).map(([key, value]) => [key, typeof value === "string" ? escapeVideoText(value) : value]));
         return `<article class="video-guide">
-        <div class="video-guide__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 6.4v11.2L17 12z"/></svg></div>
+        <div class="video-guide__visual"><img src="${video.thumbnail}" alt="Thumbnail from ${video.title}" width="295" height="166" loading="lazy"><span class="video-guide__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 6.4v11.2L17 12z"/></svg></span></div>
         <div class="video-guide__content"><p class="video-guide__category">${video.category}</p><h4>${video.title}</h4><p>${video.description}</p><span class="video-guide__meta">${video.source} <span aria-hidden="true">&middot;</span> ${video.duration}</span></div>
         <button type="button" class="video-guide__button" data-video-provider="${video.provider}" data-video-id="${video.videoId}" data-video-title="${video.title}"><span>Watch Video</span><span class="video-guide__arrow" aria-hidden="true">&rarr;</span></button>
       </article>`;
@@ -223,28 +223,57 @@ document.querySelectorAll("[data-shop-product]").forEach((link) => {
   link.href = destination;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
+  if (/Joanna Whittaker/i.test(link.getAttribute("aria-label") || "")) {
+    const productName = (link.textContent || "products").trim();
+    link.setAttribute("aria-label", `${productName} with EquineVital`);
+  }
 });
 
-const goalShowcase = document.querySelector(".goal-showcase");
-if (goalShowcase) {
+const solutionFinder = document.querySelector(".solution-finder");
+if (solutionFinder) {
   const goals = [
-    ["Performance", ["x39","x49"]],
-    ["Recovery", ["icewave","x39","glutathione"]],
-    ["Comfort & Mobility", ["aculife","icewave"]],
-    ["Energy & Endurance", ["energyEnhancer","cellergizeMorning"]],
-    ["Stress & Recovery", ["aeon"]],
-    ["Healthy Aging", ["x39","carnosine","glutathione"]],
-    ["Skin Wellness", ["alavida"]],
-    ["Digestive Wellness", ["sp6Complete"]],
-    ["Evening Recovery", ["cellergizeEvening"]]
+    ["Comfort", ["aculife","icewave"], "For comfortable movement and everyday horse routines."],
+    ["Recovery", ["icewave","x39","glutathione"], "For post-activity and recovery-focused routines."],
+    ["Energy", ["energyEnhancer","cellergizeMorning"], "For active days and demanding rider schedules."],
+    ["Rest", ["aeon","cellergizeEvening"], "For calmer evening and rest-day routines."],
+    ["Performance Routine", ["x39","x49"], "For riders preparing for training and competition."],
+    ["Everyday Wellness", ["aculife","carnosine","glutathione"], "For practical, consistent wellness routines."]
   ];
-  goalShowcase.innerHTML = goals.map(([goal, keys], index) => `<article class="goal-card">
-    <div class="goal-products goal-products-${keys.length === 1 ? "one" : keys.length === 2 ? "two" : "three"}">${keys.map((key) => {
-      const product = productDetails[key];
-      return `<figure data-audience="${product.audience}"><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"><figcaption>${product.productName}<span class="audience-label${product.audience === "horses" ? " audience-label-horse" : ""}">${product.publicBadge}</span></figcaption></figure>`;
-    }).join("")}</div>
-    <div class="goal-copy"><p class="goal-number">${String(index + 1).padStart(2,"0")} · Wellness goal</p><h3>${goal}</h3><p>Explore products associated with this wellness goal and review the current product guidance.</p><div class="shop-actions">${keys.map((key) => `<button class="text-button product-details-trigger" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${productDetails[key].productName}</button>`).join("")}</div></div>
-  </article>`).join("");
+  const renderGoal = (index, animate = false) => {
+    const [goal, keys, description] = goals[index];
+    const result = solutionFinder.querySelector("[data-goal-result]");
+    result.innerHTML = `<header class="solution-result__header"><p class="goal-number">Selected goal</p><h3>${goal}</h3><p>${description}</p></header><div class="solution-result__products">${keys.map((key) => { const product = productDetails[key]; return `<article class="solution-product"><div class="solution-product__image"><img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy"></div><p class="solution-product__audience">${product.publicBadge}</p><h4>${product.productName}</h4><p>Explore this option as part of a ${goal.toLowerCase()} routine.</p><button class="button button-outline" type="button" data-product-details="${key}" aria-haspopup="dialog">View Product</button></article>`; }).join("")}</div>`;
+    result.classList.toggle("is-updating", animate);
+    if (animate) requestAnimationFrame(() => result.classList.remove("is-updating"));
+  };
+  solutionFinder.innerHTML = `<div class="solution-goals" role="tablist" aria-label="Wellness goals">${goals.map(([goal], index) => `<button type="button" role="tab" data-goal-index="${index}" aria-selected="${index === 0}">${goal}</button>`).join("")}</div><div class="solution-result" data-goal-result role="tabpanel" aria-live="polite"></div>`;
+  solutionFinder.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-goal-index]");
+    if (!button) return;
+    solutionFinder.querySelectorAll("[data-goal-index]").forEach((item) => item.setAttribute("aria-selected", String(item === button)));
+    renderGoal(Number(button.dataset.goalIndex), true);
+  });
+  renderGoal(0);
+}
+
+const routineExplorer = document.querySelector("[data-routine-explorer]");
+if (routineExplorer) {
+  const routineContent = {
+    before: ["Before Training", "Review your planned session and keep any product use consistent with current official guidance.", "Workload, the horse’s usual routine and advice from your qualified equine professional.", [["aculife", "AcuLife"]]],
+    after: ["After Training", "Give the horse time to settle, then review the routine you normally use after work.", "The session completed, recovery time and any signs that need professional attention.", [["icewave", "IceWave"], ["aculife", "AcuLife"]]],
+    competition: ["Competition Day", "Keep the routine simple and familiar rather than introducing last-minute changes.", "Competition rules, travel demands and the horse’s established routine.", [["aculife", "AcuLife"]]],
+    travel: ["Travel", "Plan around loading, journey time, arrival and the horse’s normal care schedule.", "Hydration, rest, local rules and any changes in the horse’s condition.", [["aculife", "AcuLife"]]],
+    rest: ["Rest Days", "Use quieter days to keep routines consistent and notice how the horse is responding.", "Normal movement, comfort and anything that should be discussed with a professional.", [["icewave", "IceWave"]]],
+    wellness: ["Routine Wellness", "Choose a repeatable routine that is easy to understand and follow.", "The correct audience, product instructions and consistent placement guidance.", [["aculife", "AcuLife"], ["icewave", "IceWave"]]]
+  };
+  const detail = routineExplorer.querySelector("[data-routine-detail]");
+  routineExplorer.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-routine]");
+    if (!button) return;
+    const [title, intro, consideration, products] = routineContent[button.dataset.routine];
+    routineExplorer.querySelectorAll("[data-routine]").forEach((item) => item.setAttribute("aria-selected", String(item === button)));
+    detail.innerHTML = `<p class="eyebrow">When to use this routine</p><h3>${title}</h3><p>${intro}</p><dl><div><dt>What to consider</dt><dd>${consideration}</dd></div><div><dt>Related products</dt><dd>${products.map(([key, label]) => `<button class="text-button" type="button" data-product-details="${key}" aria-haspopup="dialog">View ${label}</button>`).join(" ")}</dd></div></dl><div class="actions"><a class="button button-outline" href="#placement">View Placement</a><a class="text-button" href="#contact" data-contact-context="Placement Guidance">Ask EquineVital</a></div>`;
+  });
 }
 
 function renderInteractiveProductCard(product, productKey, audience, extraClasses = "", extraAttributes = "") {
@@ -520,7 +549,7 @@ function renderAreaGuide(product, productKey, guidance) {
     <div class="placement-notes"><h4>Important cautions</h4><ul>${cautions}</ul></div>
     <p class="drawer-note">Independent EquineVital area-of-concern illustration. Not official LifeWave artwork or an exact placement map.</p>
     <p class="drawer-note">Information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
-    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Product Options</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
     <p class="sr-only" data-area-live aria-live="polite"></p>
   </section>`;
 }
@@ -558,10 +587,10 @@ function renderGuidance(product, productKey) {
       <p class="eyebrow">Authorized placement artwork required</p>
       <h3>${product.name}: Static Placement Guide</h3>
       <p><strong>${guidance.missingArtworkMessage}</strong></p>
-      <p>Exact placement locations must be viewed through current authorized LifeWave guidance. EquineVital will display approved high-resolution front and back assets here when they are supplied through Joanna Whittaker’s Brand Partner resources or another approved LifeWave channel.</p>
+      <p>Exact placement locations must be viewed through current authorized LifeWave guidance. EquineVital will display approved high-resolution front and back assets here when they are supplied through an approved LifeWave channel.</p>
       <p class="drawer-note">No LifeWave artwork has been copied, recreated, traced or estimated.</p>
       <div class="drawer-actions">
-        <a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a>
+        <a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Product Options</a>
         <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
         <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
       </div>
@@ -577,7 +606,7 @@ function renderGuidance(product, productKey) {
       ${icewaveNote}
       <p>The original EquineVital educational artwork is held back until placement accuracy and marketing compliance are approved.</p>
       <div class="drawer-actions">
-        <a class="button button-outline" href="${guidance?.sourceUrl || "#contact"}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a>
+        <a class="button button-outline" href="${guidance?.sourceUrl || "#contact"}" target="_blank" rel="noopener noreferrer">View Current Product Options</a>
         <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
         <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
       </div>
@@ -603,7 +632,7 @@ function renderGuidance(product, productKey) {
     <p class="drawer-note">EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</p>
     <p class="drawer-note">Guidance and availability may vary by country. Confirm current instructions on the official regional product page.</p>
     <p class="drawer-note">Placement information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
-    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Product Options</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
   </section>`;
 }
 
@@ -644,7 +673,7 @@ function renderProductDrawer(productKey) {
 
   productDrawerShop.href = product.shopUrl;
   productDrawerShop.textContent = product.shopLabel;
-  productDrawerShop.setAttribute("aria-label", `${product.shopLabel} through Joanna Whittaker’s official LifeWave store`);
+  productDrawerShop.setAttribute("aria-label", `${product.shopLabel} with EquineVital`);
 }
 
 function openProductDrawer(trigger) {
@@ -1029,13 +1058,6 @@ const activeObserver = new IntersectionObserver((entries) => {
   setActiveNavigation(activeId);
 }, { rootMargin: `-${Math.round(innerHeight * 0.2)}px 0px -65% 0px`, threshold: 0 });
 observedSections.forEach((section) => activeObserver.observe(section));
-
-document.querySelectorAll("#faq details").forEach((item) => {
-  const summary = item.querySelector("summary");
-  const syncExpanded = () => summary.setAttribute("aria-expanded", String(item.open));
-  syncExpanded();
-  item.addEventListener("toggle", syncExpanded);
-});
 
 function openResourceDialog(trigger) {
   dialogReturnFocus = trigger;

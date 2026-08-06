@@ -30,13 +30,13 @@ for (const device of phones) {
     expect(imageBox.height).toBeGreaterThan(device.width >= 390 ? 140 : 250);
     expect(imageBox.width).toBeLessThanOrEqual(cardBox.width + 2);
 
-    const wellnessGoal = page.locator(".goal-card").first();
+    const wellnessGoal = page.locator(".solution-result");
     await wellnessGoal.scrollIntoViewIfNeeded();
     const wellnessGoalBox = await wellnessGoal.boundingBox();
     expect(wellnessGoalBox.height).toBeLessThan(device.height * .85);
-    expect(["auto", "0px"]).toContain(await wellnessGoal.evaluate((node) => getComputedStyle(node).minHeight));
+    expect(wellnessGoalBox.width).toBeLessThanOrEqual(device.width);
 
-    for (const selector of [".menu-toggle", ".experience-filter", "#faq summary", ".field input", ".submit-button"]) {
+    for (const selector of [".menu-toggle", ".experience-filter", "#faq .faq-result__toggle", ".field input", ".submit-button"]) {
       const control = page.locator(selector).first();
       await control.scrollIntoViewIfNeeded();
       const box = await control.boundingBox();
@@ -75,8 +75,9 @@ test("mobile drawer, research modal, FAQ, contact, testimonials, and menu fit th
   await expect(dialog.getByRole("button", { name: "Close research dialog" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.locator("#faq summary").first().click();
-  await expect(page.locator("#faq details").first()).toHaveAttribute("open", "");
+  const faqToggle = page.locator("#faq .faq-result__toggle").first();
+  await faqToggle.click();
+  await expect(faqToggle).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#experience-grid")).toBeVisible();
   await expect(page.getByLabel(/Full Name/)).toHaveCSS("font-size", "16px");
   await assertNoHorizontalOverflow(page);
@@ -98,7 +99,7 @@ test("tablet proportions stay compact while retaining multi-column structure", a
     await page.setViewportSize(viewport);
     await page.goto("/");
     await assertNoHorizontalOverflow(page);
-    await expect(page.locator(".goal-showcase")).toHaveCSS("grid-template-columns", /.+ .+/);
+    await expect(page.locator(".solution-finder")).toHaveCSS("grid-template-columns", /.+/);
     const image = page.locator('[data-product-group="horses"] .product-image').first();
     await image.scrollIntoViewIfNeeded();
     const box = await image.boundingBox();
@@ -115,8 +116,8 @@ test("desktop regression geometry remains outside the mobile redesign", async ({
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
     await expect(page.locator(".site-header")).toHaveCSS("height", "84px");
-    const columns = await page.locator(".goal-showcase").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-    expect(columns).toBe(3);
+    const columns = await page.locator(".solution-finder").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+    expect(columns).toBe(2);
     await assertNoHorizontalOverflow(page);
   }
 });

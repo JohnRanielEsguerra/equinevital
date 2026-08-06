@@ -381,8 +381,8 @@ function createServer(options = {}) {
   const staticRoot = path.resolve(options.staticRoot || root);
   const publicFiles = new Set([
     "index.html", "styles.css", "drawer-guidance.css", "navigation.js", "navigation-scroll.js", "footer-controller.js", "shop-links.js",
-    "product-data.js", "experiences-data.js", "experiences.js",
-    "contact-validation.js", "script.js", "contact-form.js", "data/video-guides.json"
+    "product-data.js", "experiences-data.js", "experiences.js", "faq-search.js", "faq-knowledge.js",
+    "contact-validation.js", "script.js", "contact-form.js", "data/video-guides.json", "data/faqs.json"
   ]);
   return http.createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);

@@ -24,11 +24,13 @@ test("premium partnership section and guide preserve flows and compliance conten
 
 test("professional partner page uses simple, compliant copy and Joanna's route only", () => {
   const page = fs.readFileSync("professional-partner/index.html", "utf8");
-  for (const heading of ["Grow With EquineVital", "Why Become an EquineVital Partner?", "You May Already Be Closer to This Than You Think", "You&rsquo;re Not Building Alone", "Ten Simple Steps", "Simple Tools to Help You Get Started", "How Can a Brand Partner Earn?", "Success Can Look Different for Every Partner", "Could Partnership Be Right for You?", "Interested? Let&rsquo;s Talk."]) assert.ok(page.includes(heading), heading);
-  assert.equal((page.match(/<li><span>(?:0[1-9]|10)<\/span>/g) || []).length, 10);
-  assert.match(page, /partner-stories is-awaiting-content" hidden/);
-  assert.match(page, /No approved EquineVital partner stories or current partner count were found/);
-  assert.match(page, /Income is not guaranteed/);
+  for (const heading of ["Bring More Value to Your Equine Business", "Why Partner With EquineVital?", "Built for the Equine Community", "You&rsquo;re Not Building Alone", "A Simple Way to Get Started", "Start the Conversation", "Keep Growing", "Useful Resources, Clearly Connected", "How Can a Brand Partner Earn?", "Success Can Look Different for Every Partner", "Could Partnership Be Right for You?", "Build Something Valuable for Your Equine Community"]) assert.ok(page.includes(heading), heading);
+  assert.equal((page.match(/class="partner-journey__number">0[1-5]<\/span>/g) || []).length, 5);
+  assert.doesNotMatch(page, /awaiting approved content|partner story awaiting|No approved EquineVital partner stories/);
+  for (const layout of ["partner-editorial", "partner-audience__grid", "partner-community__grid", "partner-tools__layout", "partner-success__layout"]) assert.match(page, new RegExp(layout));
+  assert.match(page, /Know What to Expect/);
+  assert.match(page, />Start Your Partnership</);
+  assert.match(page, /Income is not guaranteed/i);
   assert.doesNotMatch(page, /financial freedom|passive income|guaranteed monthly income|organisational activity|qualification architecture|monetisation|ecosystem/i);
   const lifeWaveLinks = [...page.matchAll(/href="(https?:\/\/[^\"]*lifewave\.com[^\"]*)"/gi)].map((match) => match[1]);
   assert.ok(lifeWaveLinks.length >= 2);
@@ -40,6 +42,47 @@ test("sections appear in the required order", () => {
   const positions = ids.map((id) => html.indexOf(`id="${id}"`));
   assert.ok(positions.every((position) => position >= 0));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+});
+
+test("knowledge hub uses structured searchable FAQ data and connected actions", () => {
+  const faqs = JSON.parse(fs.readFileSync("data/faqs.json", "utf8"));
+  assert.equal(faqs.length, 42);
+  for (const item of faqs) {
+    for (const field of ["id", "question", "answer", "category", "audience", "keywords", "source", "sourceUrl", "lastVerified"]) assert.ok(item[field], `${item.id || "FAQ"}: ${field}`);
+    assert.ok(Array.isArray(item.audience));
+    assert.ok(Array.isArray(item.keywords));
+  }
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync("faq-search.js", "utf8"), context);
+  const faqSearch = context.EquineVitalFaqSearch;
+  for (const term of ["X39", "IceWave", "placement", "where do I place patches", "horse", "equine", "rider", "buy", "order", "partner", "brand partner", "science", "phototherapy", "returns", "commission", "account", "login"]) {
+    assert.ok(faqSearch.search(faqs, term).length > 0, term);
+  }
+  assert.ok(faqSearch.search(faqs, "placement", "horses").length > 0);
+  assert.ok(faqSearch.search(faqs, "partner", "partnership").length > 0);
+  assert.match(html, /data-faq-root/);
+  assert.match(html, /id="faq-search"/);
+  assert.equal((html.match(/data-faq-toggle/g) || []).length, 7);
+  assert.doesNotMatch(html, /Loading answers/);
+  assert.match(fs.readFileSync("faq-knowledge.js", "utf8"), /root\.addEventListener\("click"/);
+  assert.match(html, /EquineVital Knowledge Hub/);
+  assert.match(fs.readFileSync("contact-form.js", "utf8"), /URLSearchParams/);
+});
+
+test("solution finder is isolated from legacy goal-card grids and remains responsive", () => {
+  const script = fs.readFileSync("script.js", "utf8");
+  const css = fs.readFileSync("styles.css", "utf8");
+  assert.match(html, /class="solution-finder"/);
+  assert.match(html, /<p class="eyebrow">Find Your Match<\/p>/);
+  assert.match(script, /querySelector\("\.solution-finder"\)/);
+  assert.doesNotMatch(script, /querySelector\("\.goal-showcase"\)/);
+  for (const goal of ["Comfort", "Recovery", "Energy", "Rest", "Performance Routine", "Everyday Wellness"]) assert.ok(script.includes(`"${goal}"`));
+  assert.match(css, /\.solution-finder\{display:grid;grid-template-columns:minmax\(220px,260px\) minmax\(0,1fr\)/);
+  assert.match(css, /repeat\(auto-fit,minmax\(min\(230px,100%\),1fr\)\)/);
+  assert.match(css, /\.solution-product__image\{[^}]*min-height:190px/);
+  assert.match(css, /@media\(max-width:520px\)[^{]*\{\.solution-finder\{gap:1rem\}/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
 test("contact controls have labels and consent", () => {
@@ -351,7 +394,7 @@ test("all twelve products have local packaging, rider labels, goal coverage and 
     assert.ok(script.includes(`"${key}"`) || script.includes(`'${key}'`), `${key} missing from generated UI`);
   }
   assert.doesNotMatch(productSource + script, /FOR HUMANS|Human Wellness Products|For Humans/);
-  for (const goal of ["Performance","Recovery","Comfort & Mobility","Energy & Endurance","Stress & Recovery","Healthy Aging","Skin Wellness","Digestive Wellness","Evening Recovery"]) {
+  for (const goal of ["Comfort","Recovery","Energy","Rest","Performance Routine","Everyday Wellness"]) {
     assert.ok(script.includes(goal), `missing goal ${goal}`);
   }
 });
@@ -400,23 +443,22 @@ test("For Riders is the single filtered rider catalog", () => {
 
 test("Horse Wellness Hub connects products, routines, placement and verified videos", () => {
   const script = fs.readFileSync("script.js", "utf8");
-  const css = fs.readFileSync("drawer-guidance.css", "utf8");
-  const horseSection = html.match(/<section id="horses"[\s\S]*?<\/section>\s*<section id="riders"/)?.[0] || "";
+  const css = fs.readFileSync("styles.css", "utf8");
+  const horseSection = html.match(/<section id="horses"[\s\S]*?<section id="videos"/)?.[0] || "";
 
   assert.match(html, /<h2>Horse Wellness Hub<\/h2>/);
   assert.match(html, /Explore EquineVital's horse wellness solutions, routine guidance, placement references and educational resources in one place/);
   assert.match(script, /\["aculife", "icewave"\]/);
   assert.match(script, /\$\{audienceLabel\.toUpperCase\(\)\}<\/span>/);
 
-  for (const routine of ["Before Training", "After Training", "Competition Day", "Travel", "Rest Days", "Senior Horses"]) {
-    assert.match(horseSection, new RegExp(`<h4>${routine}</h4>`));
-  }
-  assert.equal((horseSection.match(/class="routine-recommendation"/g) || []).length, 6);
-  assert.doesNotMatch(horseSection, /routine-card__trigger|routine-card__details|aria-expanded/);
+  for (const routine of ["Before Training", "After Training", "Competition Day", "Travel", "Rest Days", "Routine Wellness"]) assert.match(horseSection, new RegExp(`>${routine}<`));
+  assert.equal((horseSection.match(/data-routine="/g) || []).length, 6);
+  assert.match(horseSection, /data-routine-detail/);
   assert.match(horseSection, /data-product-details="aculife"/);
-  assert.match(horseSection, /data-product-details="icewave"/);
-  assert.equal((horseSection.match(/data-drawer-target="placement"/g) || []).length, 2);
-  assert.match(horseSection, /id="video-guides-title">Video Guides/);
+  assert.match(script, /data-product-details="\$\{key\}"/);
+  assert.match(html, /id="placement"/);
+  assert.equal((html.match(/data-drawer-target="placement"/g) || []).length >= 6, true);
+  assert.match(html, /id="video-guides-title">Helpful Videos/);
   assert.doesNotMatch(horseSection, /Coming Soon/);
   assert.doesNotMatch(horseSection, /href="#"/);
   assert.match(html, /id="video-modal"[^>]+role="dialog"[^>]+aria-modal="true"/);
@@ -427,8 +469,10 @@ test("Horse Wellness Hub connects products, routines, placement and verified vid
   assert.deepEqual(videos.map(({ videoId }) => videoId), ["447980354", "723111100"]);
   assert.ok(videos.every(({ publicUrl }) => publicUrl.startsWith("https://vimeo.com/")));
   assert.ok(videos.every(({ provider }) => provider === "vimeo"));
+  assert.ok(videos.every(({ thumbnail }) => thumbnail.startsWith("assets/videos/")));
+  assert.match(html, /https:\/\/www\.youtube\.com\/@LifeWaveHealth/);
 
   assert.match(script, /data-drawer-section="placement"/);
   assert.match(script, /trigger\.dataset\.drawerTarget === "placement"/);
-  assert.match(css, /\.horse-hub-continuation/);
+  assert.match(css, /\.routine-explorer/);
 });

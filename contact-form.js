@@ -18,6 +18,15 @@
   };
   let submissionPending = false;
 
+  function applyContext(topic, product = "", subject = "") {
+    if (topic && [...form.elements.help.options].some((option) => option.value === topic)) form.elements.help.value = topic;
+    if (product) form.elements.product.value = product;
+    if (subject) form.elements.subject.value = subject;
+  }
+
+  const query = new URLSearchParams(window.location.search);
+  applyContext(query.get("help"), query.get("product"), query.get("subject"));
+
   function payload() {
     return {
       fullName: form.elements.name.value, email: form.elements.email.value,
@@ -79,8 +88,11 @@
     event.preventDefault();
     document.querySelector(link.getAttribute("href"))?.focus();
   });
-  document.querySelector("[data-contact-form-link]").addEventListener("click", (event) => {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-contact-form-link], [data-contact-context]");
+    if (!link || !document.documentElement.contains(link)) return;
     event.preventDefault();
+    applyContext(link.dataset.contactContext, link.dataset.contactProduct, link.dataset.contactSubject);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     form.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     window.setTimeout(() => form.elements.name.focus({ preventScroll: true }), reducedMotion ? 0 : 450);

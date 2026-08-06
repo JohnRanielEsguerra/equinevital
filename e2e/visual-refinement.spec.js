@@ -13,7 +13,7 @@ test("premium hero content and treatment remain intact", async ({ page }) => {
   await expect(hero.locator(".hero-slide")).toHaveCount(3);
   await expect(hero.locator(".hero-slide").first().locator("img")).toHaveAttribute("src", "assets/hero/equinevital-editorial-hero.png");
   await expect(hero.getByRole("link", { name: "Explore Solutions" })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Shop LifeWave products through Joanna Whittaker’s official store" })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Shop products with EquineVital" })).toBeVisible();
   await expect(hero.getByRole("button", { name: "Next hero slide" })).toBeVisible();
   await expect(hero.locator('[src*="/decor/"]')).toHaveCount(0);
 });

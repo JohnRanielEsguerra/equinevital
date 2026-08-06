@@ -1,21 +1,23 @@
 [
   {
-    "title": "AcuLife Introduction",
+    "title": "Horses Don't Lie",
     "provider": "vimeo",
     "videoId": "447980354",
     "publicUrl": "https://vimeo.com/447980354",
     "source": "LifeWave, Inc.",
-    "category": "AcuLife Introduction",
+    "category": "Horse & Rider",
+    "thumbnail": "assets/videos/447980354-thumbnail.jpg",
     "duration": "4:11",
     "description": "See how AcuLife phototherapy patches have been demonstrated in an equine environment."
   },
   {
-    "title": "Placement Demonstration",
+    "title": "LifeWave Recovery Kit: How to Place the Patches",
     "provider": "vimeo",
     "videoId": "723111100",
     "publicUrl": "https://vimeo.com/723111100",
     "source": "Knut Dybendahl",
-    "category": "Placement Demonstrations",
+    "category": "Placement",
+    "thumbnail": "assets/videos/723111100-thumbnail.jpg",
     "duration": "5:15",
     "description": "A practical demonstration covering placement approaches for IceWave, Aeon, and X39 patches."
   }

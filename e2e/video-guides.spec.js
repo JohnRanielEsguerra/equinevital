@@ -61,9 +61,9 @@ test("invalid and duplicate video records are not rendered", async ({ page }) =>
   await page.route("**/data/video-guides.json", (route) => route.fulfill({
     contentType: "application/json",
     body: JSON.stringify([
-      { title: "Valid", provider: "vimeo", videoId: "447980354", publicUrl: "https://vimeo.com/447980354", source: "LifeWave", category: "Education", duration: "4:11", description: "Valid educational overview." },
-      { title: "Duplicate", provider: "vimeo", videoId: "447980354", publicUrl: "https://vimeo.com/447980354", source: "Other", category: "Education", duration: "4:11", description: "Duplicate." },
-      { title: "Fake", provider: "vimeo", videoId: "not-an-id", publicUrl: "#", source: "Unknown", category: "Fake", duration: "0:00", description: "Invalid." }
+      { title: "Valid", provider: "vimeo", videoId: "447980354", publicUrl: "https://vimeo.com/447980354", source: "LifeWave", category: "Education", duration: "4:11", description: "Valid educational overview.", thumbnail: "assets/videos/447980354-thumbnail.jpg" },
+      { title: "Duplicate", provider: "vimeo", videoId: "447980354", publicUrl: "https://vimeo.com/447980354", source: "Other", category: "Education", duration: "4:11", description: "Duplicate.", thumbnail: "assets/videos/447980354-thumbnail.jpg" },
+      { title: "Fake", provider: "vimeo", videoId: "not-an-id", publicUrl: "#", source: "Unknown", category: "Fake", duration: "0:00", description: "Invalid.", thumbnail: "assets/videos/fake.jpg" }
     ])
   }));
   await page.goto("/");
