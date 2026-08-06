@@ -75,11 +75,12 @@ test("mobile footer accordions expose only expanded links to keyboard users", as
   expect(footerBox.height).toBeLessThan(760);
 });
 
-test("footer creates no errors and leaves the approved hero unchanged", async ({ page }) => {
+test("footer creates no errors and leaves the premium hero intact", async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.reload();
   await expect(page.locator("#home h1")).toHaveText("Helping Horses and Riders Reach Their Best—Naturally");
-  await expect(page.locator("#home .hero-media img")).toHaveAttribute("src", "assets/hero/equinevital-editorial-hero.png");
+  await expect(page.locator("#home .hero-slide")).toHaveCount(3);
+  await expect(page.locator("#home .hero-slide").first().locator("img")).toHaveAttribute("src", "assets/hero/equinevital-editorial-hero.png");
   expect(errors).toEqual([]);
 });
 

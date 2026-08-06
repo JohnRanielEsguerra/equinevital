@@ -2,9 +2,9 @@ const finalProducts = [
   ["aculife","AcuLife","®","horses","FOR HORSES ONLY","horse",["Equine wellness support"],[
     ["TAN patch — LEFT side","Left side of the horse","left"],
     ["WHITE patch — RIGHT side","Right side of the horse","right"]
-  ],["Use only with current approved AcuLife equine guidance."],"assets/products/aculife.webp",7582,5302,"https://www.lifewave.com/lifewaveinc/store/product/30001.022.001"],
-  ["icewave","IceWave","®","riders-and-horses","FOR RIDERS & HORSES","rider-and-horse",["Temporary pain-relief support","Muscle recovery","Joint comfort"],[
-    ["Around the painful or targeted area","Rider guide; paired placement reference","human"],
+  ],["Use only with current approved AcuLife equine guidance."],"assets/products/aculife.webp",7582,5302,shopLinks.aculife],
+  ["icewave","IceWave","®","riders-and-horses","FOR RIDERS & HORSES","rider-and-horse",["Comfort routines","Recovery routines","Post-activity wellness"],[
+    ["Around the selected target area","Rider guide; paired placement reference","human"],
     ["Clock Method","Rider guide","human"],
     ["LI4","Rider guide; exact coordinate awaiting approved reference","human"],
     ["GB20","Rider guide; exact coordinate awaiting approved reference","human"],
@@ -15,37 +15,37 @@ const finalProducts = [
     ["Neck","Horse practitioner-experience area","horse"],
     ["Back muscles","Horse practitioner-experience area","horse"],
     ["Shoulder","Horse practitioner-experience area","horse"]
-  ],["Use one WHITE patch and one TAN patch.","Apply to a clean, dry area and follow the appropriate current guidance.","Remove after the approved wear period."],"assets/products/icewave.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/34001.022.001"],
-  ["x39","X39","®","humans","FOR RIDERS","human",["Daily wellness","Recovery","Performance","Healthy aging support"],[
+  ],["Use one WHITE patch and one TAN patch.","Apply to a clean, dry area and follow the appropriate current guidance.","Remove after the approved wear period."],"assets/products/icewave.webp",811,661,shopLinks.icewave],
+  ["x39","X39","®","humans","FOR RIDERS","human",["General wellness","Vitality routines","Recovery routines"],[
     ["CV6","Below the navel","front"],["CV17","Center of chest","front"],["GV14","Base of neck","back"],["GV24.5","Forehead","front"]
-  ],["Apply one patch in the morning.","Apply to clean, dry, unbroken skin.","Wear for up to 12 hours, remove after use and stay adequately hydrated.","Rotate placement points if desired."],"assets/products/x39.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/39000.022.009"],
-  ["x49","X49","™","humans","FOR RIDERS","human",["Athletic performance","Strength","Mobility","Recovery"],[
+  ],["Apply one patch in the morning.","Apply to clean, dry, unbroken skin.","Wear for up to 12 hours, remove after use and stay adequately hydrated.","Rotate placement points if desired."],"assets/products/x39.webp",811,661,shopLinks.x39],
+  ["x49","X49","™","humans","FOR RIDERS","human",["Active lifestyle","Stamina routines","Everyday performance"],[
     ["GB34","Location description not supplied","front"],["CV6","Below the navel","front"],["ST36","Location description not supplied","front"],["GV14","Base of neck","back"]
-  ],["Apply one patch in the morning.","Apply to clean, dry skin.","Wear for up to 12 hours and stay adequately hydrated."],"assets/products/x49.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/49000.022.001"],
-  ["energyEnhancer","Energy Enhancer","®","humans","FOR RIDERS","human",["Energy","Endurance","Stamina"],[
+  ],["Apply one patch in the morning.","Apply to clean, dry skin.","Wear for up to 12 hours and stay adequately hydrated."],"assets/products/x49.webp",811,661,shopLinks.x49],
+  ["energyEnhancer","Energy Enhancer","®","humans","FOR RIDERS","human",["Activity support","Energy routines","Endurance routines"],[
     ["ST36","Location description not supplied","front"],["Lung 1","Location description not supplied","front"],["Kidney 1","Location description not supplied","front"]
-  ],["Place the WHITE patch on the right side and TAN patch on the left side.","Apply in the morning to clean, dry, unbroken skin.","Wear for up to 12 hours and remove after use."],"assets/products/energy-enhancer.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/31001.022.001"],
-  ["aeon","Aeon","®","humans","FOR RIDERS","human",["Calmness","Stress support","Recovery"],[
+  ],["Place the WHITE patch on the right side and TAN patch on the left side.","Apply in the morning to clean, dry, unbroken skin.","Wear for up to 12 hours and remove after use."],"assets/products/energy-enhancer.webp",811,661,shopLinks.energyEnhancer],
+  ["aeon","Aeon","®","humans","FOR RIDERS","human",["Balance routines","Relaxation routines","Recovery routines"],[
     ["CV6","Below the navel","front"],["GV14","Base of neck","back"],["GV24.5","Forehead","front"]
-  ],["Apply one patch in the morning.","Apply to clean, dry skin.","Wear for up to 12 hours and remove after use."],"assets/products/aeon.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/36552.022.001"],
-  ["glutathione","Glutathione","®","humans","FOR RIDERS","human",["Wellness support","Antioxidant support","Recovery"],[
+  ],["Apply one patch in the morning.","Apply to clean, dry skin.","Wear for up to 12 hours and remove after use."],"assets/products/aeon.webp",811,661,shopLinks.aeon],
+  ["glutathione","Glutathione","®","humans","FOR RIDERS","human",["Antioxidant wellness","Cellular wellbeing","Recovery routines"],[
     ["CV6","Below the navel","front"],["CV17","Center of chest","front"],["GV14","Base of neck","back"]
-  ],["Apply one patch to clean, dry skin.","Wear for up to 12 hours and remove after use.","Follow current authorized frequency guidance."],"assets/products/glutathione.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/36001.022.001"],
-  ["carnosine","Carnosine","®","humans","FOR RIDERS","human",["Healthy aging support","Cellular wellness"],[
+  ],["Apply one patch to clean, dry skin.","Wear for up to 12 hours and remove after use.","Follow current authorized frequency guidance."],"assets/products/glutathione.webp",811,661,shopLinks.glutathione],
+  ["carnosine","Carnosine","®","humans","FOR RIDERS","human",["Cellular wellness","Active lifestyle","Recovery routines"],[
     ["CV6","Below the navel","front"],["CV17","Center of chest","front"],["Forehead","Forehead region","front"]
-  ],["Apply in the evening to clean, dry skin.","Wear during sleep for up to 12 hours.","Remove after the wear period."],"assets/products/carnosine.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/36551.022.001"],
-  ["alavida","Alavida","®","humans","FOR RIDERS","human",["Skin appearance","Overnight rejuvenation"],[
+  ],["Apply in the evening to clean, dry skin.","Wear during sleep for up to 12 hours.","Remove after the wear period."],"assets/products/carnosine.webp",811,661,shopLinks.carnosine],
+  ["alavida","Alavida","®","humans","FOR RIDERS","human",["Skin wellness","Personal care","Refreshed appearance"],[
     ["CV6","Below the navel","front"],["GV14","Base of neck","back"]
-  ],["Apply one patch before bedtime to clean, dry skin.","Wear overnight for up to 12 hours.","Remove after the wear period."],"assets/products/alavida.webp",540,440,"https://www.lifewave.com/lifewaveinc/store/product/ALV-PATCH-USA"],
-  ["sp6Complete","SP6 Complete","®","humans","FOR RIDERS","human",["Healthy appetite","Digestive wellness","Mindful eating"],[
+  ],["Apply one patch before bedtime to clean, dry skin.","Wear overnight for up to 12 hours.","Remove after the wear period."],"assets/products/alavida.webp",540,440,shopLinks.alavida],
+  ["sp6Complete","SP6 Complete","®","humans","FOR RIDERS","human",["General wellness","Mindful eating routines","Everyday wellbeing"],[
     ["SP6","Location description not supplied","front"],["ST36","Location description not supplied","front"]
-  ],["Apply one patch in the morning to clean, dry skin.","Wear for up to 12 hours.","Rotate placement locations when appropriate and remove after use."],"assets/products/sp6-complete.webp",811,661,"https://www.lifewave.com/lifewaveinc/store/product/38001.022.001"],
+  ],["Apply one patch in the morning to clean, dry skin.","Wear for up to 12 hours.","Rotate placement locations when appropriate and remove after use."],"assets/products/sp6-complete.webp",811,661,shopLinks.sp6Complete],
   ["cellergizeMorning","Cellergize Morning","®","humans","FOR RIDERS","preparation",["Morning wellness routine"],[],[
     ["Prepare according to current product-label directions."],["Consume in the morning."]
-  ],"assets/products/cellergize-morning.webp",1282,1334,"https://www.lifewave.com/lifewaveinc/store/product/CELL-MORN-USA"],
+  ],"assets/products/cellergize-morning.webp",1282,1334,shopLinks.cellergizeMorning],
   ["cellergizeEvening","Cellergize Evening","®","humans","FOR RIDERS","preparation",["Evening wellness routine"],[],[
     ["Prepare according to current product-label directions."],["Consume in the evening."]
-  ],"assets/products/cellergize-evening.webp",2579,2667,"https://www.lifewave.com/lifewaveinc/store/product/CELL-EVEN-USA"]
+  ],"assets/products/cellergize-evening.webp",2579,2667,shopLinks.cellergizeEvening]
 ];
 
 const humanStandardInstructions = [
@@ -65,6 +65,26 @@ const horseStandardInstructions = [
   "Stop use if skin sensitivity or discomfort is observed.",
   "Consult a veterinarian for health concerns."
 ];
+
+const productDescriptions = Object.freeze({
+  aculife: "AcuLife is positioned by EquineVital as a non-invasive equine wellness patch intended to complement comfort, recovery, and routine horse-care practices.",
+  icewave: "IceWave is presented as a non-invasive wellness patch that may complement comfort, recovery, and post-activity routines for riders and horses.",
+  x39: "X39 is positioned within EquineVital as a general wellness and vitality patch designed to complement daily routines focused on energy, recovery, and overall wellbeing.",
+  x49: "X49 is presented as a wellness-support option for active individuals looking to complement routines focused on stamina, strength, and everyday performance.",
+  energyEnhancer: "Energy Enhancer is positioned as an activity-support patch for individuals looking to complement routines focused on natural energy, endurance, and daily performance.",
+  aeon: "Aeon Y-AGE is presented as a wellness-support patch designed to complement routines focused on balance, recovery, relaxation, and overall wellbeing.",
+  glutathione: "Glutathione Y-AGE is presented as an antioxidant-focused wellness patch designed to complement routines that support cellular wellbeing and recovery.",
+  carnosine: "Carnosine Y-AGE is positioned as a general cellular-wellness patch that may complement active-lifestyle and recovery routines.",
+  alavida: "Alavida is positioned as part of a skin and personal wellness routine, supporting a refreshed, balanced, and cared-for appearance.",
+  sp6Complete: "SP6 Complete is positioned as a general wellness patch intended to complement healthy lifestyle routines, including mindful eating and everyday wellbeing."
+});
+
+const audienceDescriptions = Object.freeze({
+  icewave: Object.freeze({
+    horses: "IceWave is presented by EquineVital as a non-invasive wellness patch that may complement comfort, recovery, and post-activity routines for horses.",
+    riders: "IceWave may complement comfort and recovery routines for riders following training, travel, or demanding activity."
+  })
+});
 
 function pointRecord(productName, audience, [pointName, locationDescription, requiredBodyView]) {
   return {
@@ -115,7 +135,8 @@ const productDetails = Object.freeze(Object.fromEntries(finalProducts.map((recor
     imageAsset, image, placementArtwork, referenceStatus: placementArtwork.status,
     approvalStatus: placementArtwork.status, sourceUrl, shopUrl: shopLinks[key],
     shopLabel: key === "aculife" ? "Check AcuLife Availability" : `Shop ${productName}`,
-    description: `${productName} is presented for ${audience === "horses" ? "horses only" : audience === "riders-and-horses" ? "riders and horses" : "rider wellness use"} within the supplied EquineVital product classification.`,
+    description: productDescriptions[key] || `${productName} is presented for ${audience === "horses" ? "horses only" : "rider wellness use"} within the supplied EquineVital product classification.`,
+    descriptionByAudience: audienceDescriptions[key] || null,
     quickFacts: [["Audience", publicBadge],["Placement type", placementType],["Reference status", placementArtwork.status],["Availability","Varies by country"]],
     bestFor: purpose,
     guidance: safetyNotice,

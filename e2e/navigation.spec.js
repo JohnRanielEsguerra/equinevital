@@ -67,7 +67,11 @@ test("desktop header, dropdown destinations, sticky offsets, and active states",
     }
   }
 
-  for (const [label, id] of [["Partner", "partner"], ["Contact", "contact"]]) {
+  await primary.getByRole("link", { name: "Partner", exact: true }).click();
+  await expect(page).toHaveURL(/\/professional-partner\/$/);
+  await page.goto("/");
+
+  for (const [label, id] of [["Contact", "contact"]]) {
     const link = primary.getByRole("link", { name: label, exact: true });
     await link.click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));

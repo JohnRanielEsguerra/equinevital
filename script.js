@@ -1,4 +1,93 @@
 const body = document.body;
+const HERO_AUTOPLAY_MS = 3000;
+const heroCarousel = document.querySelector(".hero-carousel");
+
+if (heroCarousel) {
+  const slides = [...heroCarousel.querySelectorAll(".hero-slide")];
+  const indicators = [...heroCarousel.querySelectorAll(".hero-carousel__indicator")];
+  const count = heroCarousel.querySelector(".hero-carousel__count span");
+  const previous = heroCarousel.querySelector(".hero-carousel__arrow--previous");
+  const next = heroCarousel.querySelector(".hero-carousel__arrow--next");
+  const partnerActionContainer = heroCarousel.querySelector(".hero-persistent-actions");
+  const partnerAction = partnerActionContainer?.querySelector(".button--partner");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let currentIndex = 0;
+  let autoplayTimer = null;
+  let hovered = false;
+  let focused = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  const shouldAutoplay = () => !reducedMotion.matches && !hovered && !focused && !document.hidden;
+  heroCarousel.style.setProperty("--hero-duration", `${HERO_AUTOPLAY_MS}ms`);
+  const stopAutoplay = () => {
+    if (autoplayTimer !== null) window.clearInterval(autoplayTimer);
+    autoplayTimer = null;
+  };
+  const startAutoplay = () => {
+    stopAutoplay();
+    const canAutoplay = shouldAutoplay();
+    heroCarousel.classList.toggle("is-paused", !canAutoplay);
+    if (canAutoplay) autoplayTimer = window.setInterval(() => goToSlide(currentIndex + 1, false), HERO_AUTOPLAY_MS);
+  };
+  const restartAutoplay = () => { stopAutoplay(); startAutoplay(); };
+  const goToSlide = (requestedIndex, manual = true) => {
+    currentIndex = (requestedIndex + slides.length) % slides.length;
+    slides.forEach((slide, index) => {
+      const active = index === currentIndex;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+    });
+    indicators.forEach((indicator, index) => {
+      const active = index === currentIndex;
+      indicator.classList.toggle("is-active", active);
+      if (active) indicator.setAttribute("aria-current", "true");
+      else indicator.removeAttribute("aria-current");
+    });
+    count.textContent = String(currentIndex + 1).padStart(2, "0");
+    heroCarousel.dataset.currentSlide = String(currentIndex + 1);
+    slides[currentIndex].querySelector(".hero-slide__actions")?.append(partnerActionContainer);
+    if (manual) heroCarousel.classList.add("was-manually-changed");
+    if (manual) restartAutoplay();
+  };
+
+  previous.addEventListener("click", () => goToSlide(currentIndex - 1));
+  next.addEventListener("click", () => goToSlide(currentIndex + 1));
+  indicators.forEach((indicator, index) => indicator.addEventListener("click", () => goToSlide(index)));
+  partnerAction?.addEventListener("click", (event) => {
+    const partnerSection = document.querySelector(partnerAction.getAttribute("href"));
+    if (!partnerSection) return;
+    event.preventDefault();
+    history.pushState(null, "", partnerAction.hash);
+    partnerSection.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  });
+  heroCarousel.addEventListener("mouseenter", () => { hovered = true; stopAutoplay(); heroCarousel.classList.add("is-paused"); });
+  heroCarousel.addEventListener("mouseleave", () => { hovered = false; startAutoplay(); });
+  heroCarousel.addEventListener("focusin", () => { focused = true; stopAutoplay(); heroCarousel.classList.add("is-paused"); });
+  heroCarousel.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && heroCarousel.contains(event.relatedTarget)) return;
+    focused = false;
+    startAutoplay();
+  });
+  heroCarousel.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") { event.preventDefault(); goToSlide(currentIndex - 1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); goToSlide(currentIndex + 1); }
+  });
+  heroCarousel.addEventListener("touchstart", (event) => {
+    touchStartX = event.changedTouches[0].clientX;
+    touchStartY = event.changedTouches[0].clientY;
+  }, { passive: true });
+  heroCarousel.addEventListener("touchend", (event) => {
+    const deltaX = event.changedTouches[0].clientX - touchStartX;
+    const deltaY = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(deltaX) >= 50 && Math.abs(deltaX) > Math.abs(deltaY)) goToSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+  }, { passive: true });
+  document.addEventListener("visibilitychange", startAutoplay);
+  reducedMotion.addEventListener?.("change", startAutoplay);
+  goToSlide(0, false);
+  startAutoplay();
+}
+
 const menuButton = document.querySelector(".menu-toggle");
 const mobileMenu = document.querySelector("#mobile-menu");
 const dialog = document.querySelector("#resource-dialog");
@@ -160,6 +249,7 @@ if (goalShowcase) {
 
 function renderInteractiveProductCard(product, productKey, audience, extraClasses = "", extraAttributes = "") {
   const audienceLabel = audience === "horses" ? "For Horses" : "For Riders";
+  const description = product.descriptionByAudience?.[audience] || product.description;
   const detailId = `product-${product.id}-${audience}-details`;
   const image = product.image
     ? `<img src="${product.image[0]}" alt="${product.productName} official product packaging." width="${product.image[1]}" height="${product.image[2]}" loading="lazy" decoding="async">`
@@ -170,7 +260,7 @@ function renderInteractiveProductCard(product, productKey, audience, extraClasse
   return `<article class="product-card interactive-product-card ${extraClasses}" data-product-card data-product-key="${productKey}" data-audience="${audience}"${extraAttributes}>
     <div class="product-card__media product-image"><span class="audience-badge${audience === "riders" ? " audience-badge-rider" : ""}">${audienceLabel.toUpperCase()}</span>${image}</div>
     <div class="product-card__summary"><p class="product-card__audience">${audienceLabel}</p><h3 class="product-card__title">${product.name}</h3><p class="product-card__category">${product.purpose[0]}</p><button type="button" class="product-card__toggle" aria-expanded="false" aria-controls="${detailId}">View details <span aria-hidden="true">→</span></button></div>
-    <div class="product-card__details" id="${detailId}" aria-hidden="true"><div class="product-card__details-inner"><button type="button" class="product-card__close" aria-label="Close ${product.name} details"><span aria-hidden="true">&times;</span></button><p class="product-card__audience">${audienceLabel}</p><h3>${product.name}</h3><p>${product.description}</p><div class="product-card__actions"><button class="button" type="button" data-product-details="${productKey}" aria-haspopup="dialog">View Product</button>${placementAction}<a class="button button-outline" href="#contact">Ask Our Team</a></div></div></div>
+    <div class="product-card__details" id="${detailId}" aria-hidden="true"><div class="product-card__details-inner"><button type="button" class="product-card__close" aria-label="Close ${product.name} details"><span aria-hidden="true">&times;</span></button><p class="product-card__audience">${audienceLabel}</p><h3>${product.name}</h3><p>${description}</p><div class="product-card__actions"><button class="button" type="button" data-product-details="${productKey}" aria-haspopup="dialog">View Product</button>${placementAction}<a class="button button-outline" href="#contact">Ask Our Team</a></div></div></div>
   </article>`;
 }
 
@@ -430,7 +520,7 @@ function renderAreaGuide(product, productKey, guidance) {
     <div class="placement-notes"><h4>Important cautions</h4><ul>${cautions}</ul></div>
     <p class="drawer-note">Independent EquineVital area-of-concern illustration. Not official LifeWave artwork or an exact placement map.</p>
     <p class="drawer-note">Information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
-    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
     <p class="sr-only" data-area-live aria-live="polite"></p>
   </section>`;
 }
@@ -471,7 +561,7 @@ function renderGuidance(product, productKey) {
       <p>Exact placement locations must be viewed through current authorized LifeWave guidance. EquineVital will display approved high-resolution front and back assets here when they are supplied through Joanna Whittaker’s Brand Partner resources or another approved LifeWave channel.</p>
       <p class="drawer-note">No LifeWave artwork has been copied, recreated, traced or estimated.</p>
       <div class="drawer-actions">
-        <a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a>
+        <a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a>
         <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
         <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
       </div>
@@ -487,7 +577,7 @@ function renderGuidance(product, productKey) {
       ${icewaveNote}
       <p>The original EquineVital educational artwork is held back until placement accuracy and marketing compliance are approved.</p>
       <div class="drawer-actions">
-        <a class="button button-outline" href="${guidance?.sourceUrl || "#contact"}" target="_blank" rel="noopener noreferrer">View Official Product Information</a>
+        <a class="button button-outline" href="${guidance?.sourceUrl || "#contact"}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a>
         <button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button>
         <button class="text-button" type="button" data-drawer-contact="${productKey}">Ask About This Product</button>
       </div>
@@ -513,7 +603,7 @@ function renderGuidance(product, productKey) {
     <p class="drawer-note">EquineVital educational visual based on verified product guidance. Not an official LifeWave placement diagram.</p>
     <p class="drawer-note">Guidance and availability may vary by country. Confirm current instructions on the official regional product page.</p>
     <p class="drawer-note">Placement information reviewed against official LifeWave product guidance on ${guidance.verifiedOn}.</p>
-    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Current Official Guidance</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
+    <div class="drawer-actions"><a class="button button-outline" href="${guidance.sourceUrl}" target="_blank" rel="noopener noreferrer">View Through Joanna&rsquo;s LifeWave Store</a><button class="button button-outline" type="button" data-drawer-contact="${productKey}">Contact EquineVital</button></div>
   </section>`;
 }
 
@@ -998,6 +1088,67 @@ researchDialog.addEventListener("cancel", (event) => {
 researchDialog.addEventListener("close", () => {
   body.classList.remove("research-open");
   if (researchDialogReturnFocus?.isConnected) researchDialogReturnFocus.focus();
+});
+
+const partnerModal = document.querySelector("#partner-modal");
+const partnerModalPanel = partnerModal?.querySelector(".partner-modal__panel");
+const partnerModalScroll = partnerModal?.querySelector(".partner-modal__scroll");
+const partnerModalClose = partnerModal?.querySelector(".partner-modal__close");
+let partnerModalReturnFocus = null;
+
+function partnerModalFocusable() {
+  return [...partnerModal.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+    .filter((element) => !element.hidden && element.getClientRects().length);
+}
+
+function openPartnerModal(trigger) {
+  partnerModalReturnFocus = trigger;
+  partnerModal.hidden = false;
+  body.classList.add("partner-modal-open");
+  requestAnimationFrame(() => {
+    partnerModal.classList.add("is-open");
+    partnerModalClose.focus();
+  });
+}
+
+function closePartnerModal({ moveToContact = false } = {}) {
+  if (partnerModal.hidden) return;
+  partnerModal.classList.remove("is-open");
+  partnerModal.hidden = true;
+  body.classList.remove("partner-modal-open");
+  if (moveToContact) {
+    const contact = document.querySelector("#contact");
+    scrollToHashTarget(contact, "#contact");
+  } else if (partnerModalReturnFocus?.isConnected) partnerModalReturnFocus.focus();
+}
+
+document.querySelectorAll("[data-partner-modal-open]").forEach((trigger) => trigger.addEventListener("click", () => openPartnerModal(trigger)));
+partnerModal?.querySelectorAll("[data-partner-modal-close]").forEach((control) => control.addEventListener("click", () => closePartnerModal()));
+partnerModal?.querySelectorAll("[data-partner-modal-action]").forEach((link) => link.addEventListener("click", (event) => {
+  event.preventDefault();
+  closePartnerModal({ moveToContact: true });
+}));
+partnerModal?.querySelectorAll('.partner-modal__nav a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
+  const target = partnerModal.querySelector(link.getAttribute("href"));
+  if (!target) return;
+  event.preventDefault();
+  const navHeight = partnerModal.querySelector(".partner-modal__nav").offsetHeight;
+  partnerModalScroll.scrollTo({ top: target.offsetTop - navHeight, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  target.focus({ preventScroll: true });
+}));
+partnerModal?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closePartnerModal();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const focusable = partnerModalFocusable();
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();

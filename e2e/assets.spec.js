@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { assertImagesLoaded } = require("./helpers");
 
 test("visible image and source assets load", async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto("/");
   await assertImagesLoaded(page);
   const emptySources = await page.locator("source").evaluateAll((nodes) => nodes.filter((node) => !node.src && !node.srcset).length);

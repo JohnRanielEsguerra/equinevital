@@ -6,14 +6,15 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#home")).toBeVisible();
 });
 
-test("approved hero content and treatment remain intact", async ({ page }) => {
+test("premium hero content and treatment remain intact", async ({ page }) => {
   const hero = page.locator("#home");
   await expect(hero).toHaveClass(/hero/);
   await expect(hero.locator("h1")).toHaveText("Helping Horses and Riders Reach Their Best—Naturally");
-  await expect(hero.locator(".hero-media img")).toHaveAttribute("src", "assets/hero/equinevital-editorial-hero.png");
+  await expect(hero.locator(".hero-slide")).toHaveCount(3);
+  await expect(hero.locator(".hero-slide").first().locator("img")).toHaveAttribute("src", "assets/hero/equinevital-editorial-hero.png");
   await expect(hero.getByRole("link", { name: "Explore Solutions" })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Shop LifeWave products through Joanna Whittaker’s official store" })).toBeVisible();
-  await expect(hero.getByRole("link", { name: /Become a Professional Partner/ })).toBeVisible();
+  await expect(hero.getByRole("button", { name: "Next hero slide" })).toBeVisible();
   await expect(hero.locator('[src*="/decor/"]')).toHaveCount(0);
 });
 

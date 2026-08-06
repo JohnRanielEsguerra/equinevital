@@ -31,10 +31,10 @@ for (const image of audienceImages) {
   if (!/\bwidth="\d+"/.test(image) || !/\bheight="\d+"/.test(image)) throw new Error("Audience image dimensions are missing");
   if (!/loading="lazy"/.test(image)) throw new Error("Audience image lazy loading is missing");
 }
-const configuredLinks = Object.fromEntries(
-  [...shopSource.matchAll(/^\s*(\w+):\s*"(https:\/\/lifewave\.com\/joannawhittaker\/[^"]+)"/gm)]
-    .map((match) => [match[1], match[2]])
-);
+const shopContext = {};
+vm.createContext(shopContext);
+vm.runInContext(`${shopSource};globalThis.__shopLinks=shopLinks`, shopContext);
+const configuredLinks = shopContext.__shopLinks;
 const configuredAudiences = Object.fromEntries(
   [...shopSource.matchAll(/^\s*(\w+):\s*"(horses|humans|riders-and-horses)"/gm)]
     .map((match) => [match[1], match[2]])

@@ -78,12 +78,7 @@
     const read = element("button", "experience-slide__read", "Read full experience");
     read.type = "button";
     read.addEventListener("click", () => openDialog(item, read));
-    const source = element("a", "experience-slide__source", "Original source ↗");
-    source.href = item.originalSourceUrl;
-    source.target = "_blank";
-    source.rel = "noopener noreferrer";
-    source.setAttribute("aria-label", `Read the original public source for ${item.name} in a new tab`);
-    actions.append(read, source);
+    actions.append(read);
     content.append(imageLabel, identity, quote, badges, actions);
     article.append(media, element("div", "experience-slide__overlay"), content);
     article.addEventListener("click", (event) => {
@@ -101,8 +96,8 @@
     badges.replaceChildren();
     item.products.forEach((product) => badges.append(element("span", "experience-card__badge", product)));
     const source = dialog.querySelector(".experience-dialog__source");
-    source.href = item.originalSourceUrl;
-    source.setAttribute("aria-label", `Read the original public source for ${item.name} in a new tab`);
+    source.hidden = true;
+    source.removeAttribute("href");
     document.body.classList.add("experiences-open");
     dialog.showModal();
     dialog.querySelector(".experience-dialog__close").focus();

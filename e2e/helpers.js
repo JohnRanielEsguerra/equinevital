@@ -42,8 +42,8 @@ async function assertImagesLoaded(page, scope = "body") {
   const images = page.locator(`${scope} img:visible`);
   await expect.poll(() => images.count()).toBeGreaterThan(0);
   for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((node) => node.complete)).toBe(true);
+    if (!await image.evaluate((node) => Boolean(node.closest(".hero-carousel")))) await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.complete), { timeout: 15000 }).toBe(true);
   }
   const failures = await images.evaluateAll((nodes) => nodes
     .filter((image) => !image.currentSrc || image.naturalWidth <= 0)

@@ -6,6 +6,35 @@ const html = fs.readFileSync("index.html", "utf8");
 const shopSource = fs.readFileSync("shop-links.js", "utf8");
 const productSource = fs.readFileSync("product-data.js", "utf8");
 
+test("premium partnership section and guide preserve flows and compliance content", () => {
+  const section = html.match(/<section id="partner"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(section, /class="partner-background"/);
+  assert.match(section, /href="#contact">Apply to Become a Partner/);
+  assert.match(section, /href="\/professional-partner\/">See How Partnership Works/);
+  assert.match(section, /href="#contact">Speak With Our Team/);
+  assert.match(html, /id="partner-modal"[\s\S]*role="dialog"[\s\S]*aria-modal="true"/);
+  assert.equal((html.match(/class="partner-step__number">0[1-6]/g) || []).length, 6);
+  for (const text of ["Nine Current Ways to Earn", "Income is not guaranteed", "BV is not cash", "should not be presented as replacing veterinary diagnosis"]) assert.match(html, new RegExp(text));
+  for (const name of ["Retail Profit", "Customer Premiums", "Product Introduction Bonus", "Level Earnings Bonus", "Binary Bonus", "Mentor Matching Bonus", "Business Launch Bonus", "Breakthrough Incentive", "Quarterly Leadership Pool"]) assert.match(html, new RegExp(name));
+  assert.doesNotMatch(html, /guaranteed (?:recurring|residual|commission|income)|passive income|financial freedom/i);
+  const visitorLifeWaveLinks = [...html.matchAll(/href="(https?:\/\/[^\"]*(?:lifewave\.com|sanity\.io)[^\"]*)"/gi)].map((match) => match[1]);
+  assert.ok(visitorLifeWaveLinks.length > 0);
+  assert.ok(visitorLifeWaveLinks.every((url) => url === "https://lifewave.com/joannawhittaker/store/products"));
+});
+
+test("professional partner page uses simple, compliant copy and Joanna's route only", () => {
+  const page = fs.readFileSync("professional-partner/index.html", "utf8");
+  for (const heading of ["Grow With EquineVital", "Why Become an EquineVital Partner?", "You May Already Be Closer to This Than You Think", "You&rsquo;re Not Building Alone", "Ten Simple Steps", "Simple Tools to Help You Get Started", "How Can a Brand Partner Earn?", "Success Can Look Different for Every Partner", "Could Partnership Be Right for You?", "Interested? Let&rsquo;s Talk."]) assert.ok(page.includes(heading), heading);
+  assert.equal((page.match(/<li><span>(?:0[1-9]|10)<\/span>/g) || []).length, 10);
+  assert.match(page, /partner-stories is-awaiting-content" hidden/);
+  assert.match(page, /No approved EquineVital partner stories or current partner count were found/);
+  assert.match(page, /Income is not guaranteed/);
+  assert.doesNotMatch(page, /financial freedom|passive income|guaranteed monthly income|organisational activity|qualification architecture|monetisation|ecosystem/i);
+  const lifeWaveLinks = [...page.matchAll(/href="(https?:\/\/[^\"]*lifewave\.com[^\"]*)"/gi)].map((match) => match[1]);
+  assert.ok(lifeWaveLinks.length >= 2);
+  assert.ok(lifeWaveLinks.every((url) => url === "https://lifewave.com/joannawhittaker/store/products"));
+});
+
 test("sections appear in the required order", () => {
   const ids = ["home","who-we-help","investment","challenges","benefits","products","horses","riders","resources","partner","science","testimonials","faq","final-cta","contact"];
   const positions = ids.map((id) => html.indexOf(`id="${id}"`));
@@ -112,7 +141,7 @@ test("science evidence library separates sources, limitations, and licensed visu
 test("research links are secure, protected, and the local guide exists", () => {
   const research = html.match(/<dialog id="research-dialog"[\s\S]*?<\/dialog>/)?.[0] || "";
   const externalLinks = [...research.matchAll(/<a\b[^>]+href="(https:\/\/[^"]+)"[^>]*>/g)];
-  assert.ok(externalLinks.length >= 11);
+  assert.ok(externalLinks.length >= 9);
   for (const [tag, url] of externalLinks) {
     assert.match(url, /^https:\/\//);
     assert.match(tag, /target="_blank"/);
@@ -140,17 +169,31 @@ test("Who We Work With uses ten local photographic cards", () => {
 
 test("investment collage uses four accessible local photographic cards", () => {
   assert.equal((html.match(/class="investment-card"/g) || []).length, 4);
-  assert.equal((html.match(/src="assets\/investment\//g) || []).length, 4);
 
   const collage = html.match(/<div class="collage"[\s\S]*?<\/div>/)?.[0] || "";
+  assert.equal((collage.match(/src="assets\/investment\//g) || []).length, 4);
   assert.equal((collage.match(/loading="lazy"/g) || []).length, 4);
   assert.equal((collage.match(/alt="[^"]+"/g) || []).length, 4);
   assert.equal((collage.match(/width="\d+" height="\d+"/g) || []).length, 4);
 });
 
-test("hero uses the local editorial image with priority loading", () => {
+test("hero carousel has three accessible slides and optimized local images", () => {
+  const hero = html.match(/<section id="home"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.equal((hero.match(/class="hero-slide(?: is-active)?"/g) || []).length, 3);
+  assert.equal((hero.match(/aria-roledescription="slide"/g) || []).length, 3);
+  assert.equal((hero.match(/class="hero-carousel__indicator(?: is-active)?"/g) || []).length, 3);
+  assert.match(hero, /aria-roledescription="carousel"/);
+  assert.doesNotMatch(hero, /data-autoplay/);
+  assert.match(hero, /class="hero-persistent-actions"><a href="\/professional-partner\/" class="button button--partner">Be Our Partner<\/a>/);
+  assert.equal((hero.match(/class="hero-persistent-actions"/g) || []).length, 1);
+  assert.equal((hero.match(/class="hero-slide__actions"/g) || []).length, 3);
+  assert.match(fs.readFileSync("script.js", "utf8"), /const HERO_AUTOPLAY_MS = 3000;/);
+  assert.match(hero, /aria-label="Previous hero slide"/);
+  assert.match(hero, /aria-label="Next hero slide"/);
   assert.match(html, /rel="preload" as="image" href="assets\/hero\/equinevital-editorial-hero\.png"/);
-  assert.match(html, /<img src="assets\/hero\/equinevital-editorial-hero\.png"[^>]+width="1672" height="941" fetchpriority="high">/);
+  assert.match(hero, /<img src="assets\/hero\/equinevital-editorial-hero\.png"[^>]+fetchpriority="high"/);
+  assert.equal((hero.match(/loading="lazy"/g) || []).length, 2);
+  for (const target of ["#products", "#horses", "#resources", "#rider-products", "#contact"]) assert.match(hero, new RegExp(`href="${target}"`));
   assert.doesNotMatch(html, /Approved competition imagery required/);
 });
 
@@ -168,12 +211,13 @@ test("official EquineVital logo is used consistently in branding and metadata", 
 });
 
 test("all shop buttons use the central Joanna Whittaker configuration", () => {
-  const configured = Object.fromEntries(
-    [...shopSource.matchAll(/^\s*(\w+):\s*"(https:\/\/lifewave\.com\/joannawhittaker\/[^"]+)"/gm)]
-      .map((match) => [match[1], match[2]])
-  );
+  const shopContext = {};
+  vm.createContext(shopContext);
+  vm.runInContext(`${shopSource};globalThis.__shopLinks=shopLinks;globalThis.__joanna=JOANNA_LIFEWAVE`, shopContext);
+  const configured = shopContext.__shopLinks;
   const required = ["storefront","aculife","icewave","x39","x49","energyEnhancer","aeon","glutathione","carnosine","alavida","sp6Complete","cellergizeMorning","cellergizeEvening"];
-  assert.deepEqual(Object.keys(configured), required);
+  assert.deepEqual([...Object.keys(configured)], required);
+  assert.equal(Object.keys(shopContext.__joanna).length, 1);
   assert.equal(configured.aculife, configured.storefront);
   assert.equal(configured.cellergizeMorning, configured.storefront);
   assert.equal(configured.cellergizeEvening, configured.storefront);

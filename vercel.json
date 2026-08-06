@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/professional-partner", "destination": "/professional-partner/index.html" },
+    { "source": "/professional-partner/", "destination": "/professional-partner/index.html" }
+  ]
 }

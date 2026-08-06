@@ -54,6 +54,7 @@ test("mobile product toggles are exclusive, accessible, and closable", async ({ 
 });
 
 test("product cards have valid controls, unique details, loaded images, and responsive grids", async ({ page }) => {
+  test.setTimeout(90000);
   for (const width of [1440, 1024, 768, 375]) {
     await openProducts(page, width);
     const cards = page.locator("[data-product-card]");

@@ -2,6 +2,17 @@
 
 Accessed 27 July 2026.
 
+## Professional partnership section and onboarding guide
+
+Updated 6 August 2026. All partnership photography is locally hosted and reused under the documented Pexels License entries in the Trusted Experiences photographic carousel below.
+
+- Section background: `stable-care.jpg`, Tom Fisk, https://www.pexels.com/photo/people-with-a-horse-in-stables-13154677/
+- Modal hero only: `horse-training.jpg`, Calvin Seng, https://www.pexels.com/photo/indoor-horse-training-in-equestrian-arena-34301904/
+- No stock photograph, product pack, fake dashboard, or simulated LifeWave screen is used in the onboarding walkthrough.
+- Compensation visual: `lifewave-compensation-plan-us-r01.pdf`, official LifeWave U.S. Compensation Plan LW0052-US-EN R01, downloaded from the current document linked by LifeWave's official Brand Partner page on 6 August 2026. The modal embeds a local copy at the official Nine Ways to Earn overview.
+
+Modifications are limited to responsive CSS cropping, focal positioning, and forest overlays. The photographs do not depict EquineVital or LifeWave personnel.
+
 ## Trusted Experiences photographic carousel
 
 Updated and accessed 29 July 2026. This section supersedes the earlier testimonial-artwork notes below. Commissioned illustrations and testimonial vector artwork are no longer used by public cards and are removed from the production build.

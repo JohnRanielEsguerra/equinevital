@@ -1,18 +1,14 @@
-const shopLinks = Object.freeze({
-  storefront: "https://lifewave.com/joannawhittaker/store/products",
-  aculife: "https://lifewave.com/joannawhittaker/store/products",
-  icewave: "https://lifewave.com/joannawhittaker/store/product/34001.022.001",
-  x39: "https://lifewave.com/joannawhittaker/store/product/39000.022.009",
-  x49: "https://lifewave.com/joannawhittaker/store/product/49000.022.001",
-  energyEnhancer: "https://lifewave.com/joannawhittaker/store/products",
-  aeon: "https://lifewave.com/joannawhittaker/store/product/36552.022.001",
-  glutathione: "https://lifewave.com/joannawhittaker/store/product/36001.022.001",
-  carnosine: "https://lifewave.com/joannawhittaker/store/product/36551.022.001",
-  alavida: "https://lifewave.com/joannawhittaker/store/products",
-  sp6Complete: "https://lifewave.com/joannawhittaker/store/products",
-  cellergizeMorning: "https://lifewave.com/joannawhittaker/store/products",
-  cellergizeEvening: "https://lifewave.com/joannawhittaker/store/products"
+const JOANNA_LIFEWAVE = Object.freeze({
+  primary: "https://lifewave.com/joannawhittaker/store/products"
 });
+
+// Only Joanna's verified primary route is populated. Product-specific and
+// enrollment URLs must not be inferred because attribution could be lost.
+const shopLinks = Object.freeze(Object.fromEntries([
+  "storefront", "aculife", "icewave", "x39", "x49", "energyEnhancer",
+  "aeon", "glutathione", "carnosine", "alavida", "sp6Complete",
+  "cellergizeMorning", "cellergizeEvening"
+].map((key) => [key, JOANNA_LIFEWAVE.primary])));
 
 const productAudiences = Object.freeze({
   aculife: "horses",

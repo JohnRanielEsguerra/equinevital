@@ -14,7 +14,7 @@ const port = Number(process.env.PORT || 4173);
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".pdf": "application/pdf"
 };
 const STORE_MAX_ENTRIES = 5000;
 const CLEANUP_INTERVAL_MS = 60 * 1000;
@@ -27,7 +27,7 @@ const SECURITY_HEADERS = Object.freeze({
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
-    "frame-src https://player.vimeo.com https://www.youtube-nocookie.com",
+    "frame-src 'self' https://player.vimeo.com https://www.youtube-nocookie.com",
     "form-action 'self'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -380,7 +380,7 @@ function createServer(options = {}) {
   const stores = createContactStores();
   const staticRoot = path.resolve(options.staticRoot || root);
   const publicFiles = new Set([
-    "index.html", "styles.css", "drawer-guidance.css", "shop-links.js",
+    "index.html", "styles.css", "drawer-guidance.css", "navigation.js", "navigation-scroll.js", "footer-controller.js", "shop-links.js",
     "product-data.js", "experiences-data.js", "experiences.js",
     "contact-validation.js", "script.js", "contact-form.js", "data/video-guides.json"
   ]);
@@ -388,8 +388,10 @@ function createServer(options = {}) {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
     if (pathname === "/api/contact") return handleContact(request, response, stores);
     if (!["GET", "HEAD"].includes(request.method)) return response.writeHead(405).end("Method not allowed");
-    const requested = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    if (!publicFiles.has(requested) && !requested.startsWith("assets/") && !requested.startsWith("downloads/")) {
+    const requested = pathname === "/" ? "index.html"
+      : /^\/professional-partner\/?$/.test(pathname) ? "professional-partner/index.html"
+      : pathname.replace(/^\/+/, "");
+    if (!publicFiles.has(requested) && !requested.startsWith("assets/") && !requested.startsWith("downloads/") && !requested.startsWith("professional-partner/")) {
       return response.writeHead(404).end("Not found");
     }
     const file = path.resolve(staticRoot, requested);
