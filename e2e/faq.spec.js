@@ -12,9 +12,10 @@ test("FAQ loads structured answers without a loading dead state", async ({ page 
 
 test("FAQ categories filter, preserve search, and expose pressed state", async ({ page }) => {
   await page.goto("/#faq");
-  const products = page.getByRole("button", { name: "Products", exact: true });
-  const placement = page.getByRole("button", { name: "Placement", exact: true });
-  const all = page.getByRole("button", { name: "All", exact: true });
+  const filters = page.getByRole("group", { name: "Filter answers by category" });
+  const products = filters.getByRole("button", { name: "Products", exact: true });
+  const placement = filters.getByRole("button", { name: "Placement", exact: true });
+  const all = filters.getByRole("button", { name: "All", exact: true });
   await products.click();
   await expect(products).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".faq-result")).toHaveCount(7);

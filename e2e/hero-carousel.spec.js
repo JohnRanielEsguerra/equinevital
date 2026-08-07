@@ -35,7 +35,7 @@ test.describe("premium hero carousel", () => {
     }
   });
 
-  test("manual controls reset autoplay and hover/focus pause only while active", async ({ page }) => {
+  test("manual controls reset autoplay and pointer or control focus does not stop it", async ({ page }) => {
     await page.clock.install();
     await page.goto("/");
     const hero = page.locator(".hero-carousel");
@@ -50,22 +50,42 @@ test.describe("premium hero carousel", () => {
 
     await hero.hover();
     const hoverSlide = await hero.getAttribute("data-current-slide");
-    await page.clock.fastForward(4000);
-    await expect(hero).toHaveAttribute("data-current-slide", hoverSlide);
-    await page.mouse.move(0, 0);
     await page.clock.fastForward(3000);
     const afterHoverSlide = String((Number(hoverSlide) % 3) + 1);
     await expect(hero).toHaveAttribute("data-current-slide", afterHoverSlide);
 
     await hero.getByRole("button", { name: "Next hero slide" }).focus();
     const focusSlide = await hero.getAttribute("data-current-slide");
-    await page.clock.fastForward(4000);
-    await expect(hero).toHaveAttribute("data-current-slide", focusSlide);
-    await page.evaluate(() => document.activeElement?.blur());
     await page.clock.fastForward(3000);
     const afterFocusSlide = String((Number(focusSlide) % 3) + 1);
     await expect(hero).toHaveAttribute("data-current-slide", afterFocusSlide);
   });
+
+  for (const viewport of [
+    { width: 320, height: 568 }, { width: 375, height: 812 },
+    { width: 390, height: 844 }, { width: 430, height: 932 },
+    { width: 768, height: 1024 }, { width: 820, height: 1180 },
+    { width: 1280, height: 720 }, { width: 1366, height: 768 },
+    { width: 1440, height: 900 }, { width: 1920, height: 1080 }
+  ]) {
+    test(`autoplay uses one three-second controller at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.clock.install();
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      const hero = page.locator(".hero-carousel");
+      await hero.hover();
+      for (const expected of ["2", "3", "1"]) {
+        await page.clock.fastForward(3000);
+        await expect(hero).toHaveAttribute("data-current-slide", expected);
+      }
+      await hero.getByRole("button", { name: "Next hero slide" }).click();
+      const manual = Number(await hero.getAttribute("data-current-slide"));
+      await page.clock.fastForward(2800);
+      await expect(hero).toHaveAttribute("data-current-slide", String(manual));
+      await page.clock.fastForward(200);
+      await expect(hero).toHaveAttribute("data-current-slide", String((manual % 3) + 1));
+    });
+  }
 
   test("previous, next, indicators, and mobile swipe remain available", async ({ page, isMobile }) => {
     await page.goto("/");
@@ -84,13 +104,13 @@ test.describe("premium hero carousel", () => {
     await assertNoHorizontalOverflow(page);
   });
 
-  test("partner CTA targets and scrolls to the real partnership section", async ({ page }) => {
+  test("partner CTA targets the professional partner page", async ({ page }) => {
     await page.goto("/");
     const partner = page.getByRole("link", { name: "Be Our Partner" });
-    await expect(partner).toHaveAttribute("href", "#partner");
+    await expect(partner).toHaveAttribute("href", "/professional-partner/");
     await partner.click();
-    await expect(page).toHaveURL(/#partner$/);
-    await expect(page.locator("#partner")).toBeInViewport();
+    await expect(page).toHaveURL(/\/professional-partner\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Bring More Value to Your Equine Business" })).toBeVisible();
   });
 
   test("reduced-motion users retain controls without autoplay", async ({ page }) => {

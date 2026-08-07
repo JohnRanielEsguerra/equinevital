@@ -13,12 +13,13 @@ if (heroCarousel) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let currentIndex = 0;
   let autoplayTimer = null;
-  let hovered = false;
-  let focused = false;
   let touchStartX = 0;
   let touchStartY = 0;
 
-  const shouldAutoplay = () => !reducedMotion.matches && !hovered && !focused && !document.hidden;
+  // Pointer position must not determine whether the carousel runs. On desktop the
+  // pointer commonly rests over the above-the-fold hero after navigation, which
+  // previously left autoplay stopped for as long as the pointer remained there.
+  const shouldAutoplay = () => !reducedMotion.matches && !document.hidden;
   heroCarousel.style.setProperty("--hero-duration", `${HERO_AUTOPLAY_MS}ms`);
   const stopAutoplay = () => {
     if (autoplayTimer !== null) window.clearInterval(autoplayTimer);
@@ -60,14 +61,6 @@ if (heroCarousel) {
     event.preventDefault();
     history.pushState(null, "", partnerAction.hash);
     partnerSection.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
-  });
-  heroCarousel.addEventListener("mouseenter", () => { hovered = true; stopAutoplay(); heroCarousel.classList.add("is-paused"); });
-  heroCarousel.addEventListener("mouseleave", () => { hovered = false; startAutoplay(); });
-  heroCarousel.addEventListener("focusin", () => { focused = true; stopAutoplay(); heroCarousel.classList.add("is-paused"); });
-  heroCarousel.addEventListener("focusout", (event) => {
-    if (event.relatedTarget && heroCarousel.contains(event.relatedTarget)) return;
-    focused = false;
-    startAutoplay();
   });
   heroCarousel.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") { event.preventDefault(); goToSlide(currentIndex - 1); }
@@ -205,7 +198,7 @@ if (videoGuideList && videoModal) {
         const video = Object.fromEntries(Object.entries(record).map(([key, value]) => [key, typeof value === "string" ? escapeVideoText(value) : value]));
         return `<article class="video-guide">
         <div class="video-guide__visual"><img src="${video.thumbnail}" alt="Thumbnail from ${video.title}" width="295" height="166" loading="lazy"><span class="video-guide__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 6.4v11.2L17 12z"/></svg></span></div>
-        <div class="video-guide__content"><p class="video-guide__category">${video.category}</p><h4>${video.title}</h4><p>${video.description}</p><span class="video-guide__meta">${video.source} <span aria-hidden="true">&middot;</span> ${video.duration}</span></div>
+        <div class="video-guide__content"><p class="video-guide__category">${video.category}</p><h3>${video.title}</h3><p>${video.description}</p><span class="video-guide__meta">${video.source} <span aria-hidden="true">&middot;</span> ${video.duration}</span></div>
         <button type="button" class="video-guide__button" data-video-provider="${video.provider}" data-video-id="${video.videoId}" data-video-title="${video.title}"><span>Watch Video</span><span class="video-guide__arrow" aria-hidden="true">&rarr;</span></button>
       </article>`;
       }).join("");
