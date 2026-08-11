@@ -185,6 +185,10 @@ const videoModalElement = document.querySelector("#video-modal");
 const videoGuideList = document.querySelector("#video-guides-list");
 const videoModal = videoModalElement ? new VideoModal(videoModalElement) : null;
 
+if (videoModal) {
+  document.querySelectorAll("[data-video-id]").forEach((button) => button.addEventListener("click", () => videoModal.open(button)));
+}
+
 if (videoGuideList && videoModal) {
   fetch("data/video-guides.json")
     .then((response) => {
@@ -642,6 +646,7 @@ function renderProductDrawer(productKey) {
   const benefits = product.benefits.map((item) => `<li>${item}</li>`).join("");
   const steps = product.usage.map((item, index) => `<li><span>${String(index + 1).padStart(2, "0")}</span><p>${item}</p></li>`).join("");
   const cautions = product.cautions.map((item) => `<li>${item}</li>`).join("");
+  const mediaGallery = product.mediaGallery?.length ? `<section class="modal-use-gallery" aria-labelledby="modal-use-gallery-title"><h3 id="modal-use-gallery-title">See It in Use</h3><div>${product.mediaGallery.map((item) => `<figure><button class="placement-zoom-button" type="button" aria-expanded="false" aria-label="Enlarge ${item.label}"><img src="${item.src}" alt="${item.alt}" width="${item.width}" height="${item.height}" loading="lazy"></button><figcaption>${item.label}</figcaption></figure>`).join("")}</div><p>Use current official instructions. Demonstration imagery does not replace product-specific placement guidance.</p></section>` : "";
   const faqs = product.modalFaqs.map(([question, answer], index) => `<div class="product-faq"><h4><button type="button" aria-expanded="false" aria-controls="product-faq-${index}">${question}<span aria-hidden="true">+</span></button></h4><div id="product-faq-${index}" hidden><p>${answer}</p></div></div>`).join("");
   const placement = isPatch ? `<div class="product-placement-layout">
     <figure class="product-modal-placement">${product.placementImage ? `<button type="button" class="placement-zoom-button" aria-expanded="false" aria-label="Enlarge ${product.productName} placement reference"><img src="${product.placementImage}" alt="${product.productName} placement and use reference" loading="lazy"></button>` : `<div class="placement-unavailable">Official placement image unavailable</div>`}<figcaption>${product.placementText}</figcaption></figure>
@@ -651,7 +656,7 @@ function renderProductDrawer(productKey) {
   productDrawerContent.innerHTML = `
     <header class="product-modal-hero"><div><span class="audience-badge drawer-audience-badge${product.audience === "humans" ? " audience-badge-rider" : ""}">${audienceText}</span><h2 id="product-drawer-title">${product.name}</h2><p>${product.summary}</p></div><div class="drawer-product-image">${imageSrc ? `<img src="${imageSrc}" alt="${product.productName} official product packaging." width="${imageWidth}" height="${imageHeight}">` : '<span class="image-fallback visible">Approved product image required</span>'}</div></header>
     <div class="product-modal-tabs" role="tablist" aria-label="${product.productName} information"><button role="tab" aria-selected="true" aria-controls="product-tab-overview" type="button">Overview</button><button role="tab" aria-selected="false" aria-controls="product-tab-use" type="button">How to Use</button><button role="tab" aria-selected="false" aria-controls="product-tab-detail" type="button">${tabThree}</button><button role="tab" aria-selected="false" aria-controls="product-tab-faqs" type="button">FAQs</button></div>
-    <section class="product-tab-panel" id="product-tab-overview" role="tabpanel"><div class="modal-overview-grid"><div><h3>What It Is</h3><p>${product.summary}</p><h3>Who It’s For</h3><p>${product.whoItsFor}</p></div><div><h3>Why People Explore It</h3><ul class="detail-chips">${benefits}</ul></div></div></section>
+    <section class="product-tab-panel" id="product-tab-overview" role="tabpanel"><div class="modal-overview-grid"><div><h3>What It Is</h3><p>${product.summary}</p><h3>Who It’s For</h3><p>${product.whoItsFor}</p></div><div><h3>Why People Explore It</h3><ul class="detail-chips">${benefits}</ul></div></div>${mediaGallery}</section>
     <section class="product-tab-panel" id="product-tab-use" role="tabpanel" hidden><h3>How to Use</h3><ol class="modal-steps">${steps}</ol><details class="before-use"><summary>Before You Use It</summary><ul>${cautions}</ul></details></section>
     <section class="product-tab-panel" id="product-tab-detail" role="tabpanel" hidden>${placement}</section>
     <section class="product-tab-panel" id="product-tab-faqs" role="tabpanel" hidden><h3>Common Questions</h3><div class="drawer-faqs">${faqs}</div><p class="drawer-note">Guidance and availability may vary by country. Verified ${product.lastVerified}.</p><a class="text-button" href="${product.productSourceUrl}" target="_blank" rel="noopener noreferrer">View Official Product Source</a></section>`;
@@ -674,9 +679,9 @@ function openProductDrawer(trigger) {
     productDrawer.classList.add("is-open");
     productDrawerBackdrop.classList.add("is-open");
     if (trigger.dataset.drawerTarget === "placement") {
-      const placementSection = productDrawerContent.querySelector('[data-drawer-section="placement"]');
-      placementSection?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      window.setTimeout(() => placementSection?.focus({ preventScroll: true }), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
+      const placementTab = productDrawerContent.querySelector('[role="tab"][aria-controls="product-tab-detail"]');
+      placementTab?.click();
+      placementTab?.focus();
     }
   });
   if (trigger.dataset.drawerTarget !== "placement") productDrawerClose.focus();
@@ -706,6 +711,61 @@ document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-product-details]");
   if (trigger) openProductDrawer(trigger);
 });
+
+const placementPreview = document.querySelector("[data-placement-preview]");
+const placementProductButtons = [...document.querySelectorAll("[data-placement-product]")];
+if (placementPreview && placementProductButtons.length) {
+  const previewImages = {
+    x39: "assets/placement/x39/verified-use-method.svg",
+    aeon: "assets/placement/aeon/verified-use-method.svg",
+    carnosine: "assets/placement/carnosine/verified-use-method.svg",
+    glutathione: "assets/placement/glutathione/verified-use-method.svg",
+    icewave: "assets/placement/icewave/verified-use-method.svg"
+  };
+  const renderPlacementPreview = (productKey, { focus = false } = {}) => {
+    const product = productDetails[productKey];
+    if (!product) return;
+    const previewImage = previewImages[productKey] || product.imageAsset;
+    const audience = productKey === "aculife" ? "For horses" : productKey === "icewave" ? "For riders & horses — choose the correct audience in the guide" : "For riders";
+    const imageAlt = productKey === "aculife"
+      ? "AcuLife official product packaging; approved equine placement artwork is not available for inline publication"
+      : `${product.productName} verified use-method visual without inferred anatomical coordinates`;
+    const whereToPlace = productKey === "aculife"
+      ? "Use only current AcuLife equine instructions. TAN belongs on the horse’s left side and WHITE on the right; ask EquineVital before placement if anything is unclear."
+      : product.placementText;
+    const applySteps = product.usage.slice(0, 3).map((step) => `<li>${step}</li>`).join("");
+    placementPreview.innerHTML = `<header><p class="eyebrow">${audience}</p><h3>${product.name}</h3></header><div class="placement-preview__layout"><figure><button type="button" data-placement-preview-zoom aria-expanded="false" aria-label="Enlarge ${product.productName} visual"><img src="${previewImage}" alt="${imageAlt}"></button><figcaption>${productKey === "aculife" ? "Product shown. Verified equine placement artwork is not currently approved for inline publication." : "Verified method summary. Open the product guide for current official placement locations."}</figcaption></figure><div class="placement-preview__copy"><h4>Where to Place</h4><p>${whereToPlace}</p><h4>How to Apply</h4><ol>${applySteps}</ol><div class="placement-preview__actions"><button class="button" type="button" data-product-details="${productKey}" data-drawer-target="placement" aria-haspopup="dialog">View Exact Placement</button><button class="text-button" type="button" data-product-details="${productKey}" data-drawer-target="placement" aria-haspopup="dialog">Ask About Placement</button></div></div></div>`;
+    placementProductButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.placementProduct === productKey)));
+    if (focus) placementPreview.querySelector("h3")?.setAttribute("tabindex", "-1");
+    if (focus) placementPreview.querySelector("h3")?.focus({ preventScroll: true });
+  };
+  placementProductButtons.forEach((button, index) => {
+    button.addEventListener("click", () => renderPlacementPreview(button.dataset.placementProduct));
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? placementProductButtons.length - 1 : (index + (["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1) + placementProductButtons.length) % placementProductButtons.length;
+      placementProductButtons[nextIndex].focus();
+      renderPlacementPreview(placementProductButtons[nextIndex].dataset.placementProduct);
+    });
+  });
+  placementPreview.addEventListener("click", (event) => {
+    const zoom = event.target.closest("[data-placement-preview-zoom]");
+    if (!zoom) return;
+    const expanded = zoom.classList.toggle("is-expanded");
+    zoom.setAttribute("aria-expanded", String(expanded));
+  });
+  placementPreview.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const expanded = placementPreview.querySelector("[data-placement-preview-zoom].is-expanded");
+    if (!expanded) return;
+    event.preventDefault();
+    expanded.classList.remove("is-expanded");
+    expanded.setAttribute("aria-expanded", "false");
+    expanded.focus();
+  });
+  renderPlacementPreview("x39");
+}
 productDrawerClose.addEventListener("click", closeProductDrawer);
 productDrawerBackdrop.addEventListener("click", closeProductDrawer);
 productModalSecondaryActions.addEventListener("click", (event) => {

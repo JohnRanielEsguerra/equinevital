@@ -1,0 +1,24 @@
+{
+  "purpose": "EquineVital-owned product-use photography needed to replace temporary product-first artwork without implying that stock photography depicts LifeWave use.",
+  "requirements": [
+    "Obtain written model and property releases where applicable.",
+    "Use genuine current products and follow current official placement instructions.",
+    "Record photographer, capture date, product batch/packaging version, consent and usage rights.",
+    "Do not stage veterinary or medical claims.",
+    "Capture horizontal and vertical compositions with clear space for responsive cropping."
+  ],
+  "shots": [
+    {"id":"aculife-horse-application","product":"AcuLife","audience":"horse","priority":1,"brief":"AcuLife tan and white patch application on a calm horse, showing the genuine patches and safe side-on handling.","placementVerificationRequired":true},
+    {"id":"aculife-product-horse","product":"AcuLife","audience":"horse","priority":2,"brief":"Current AcuLife pack and patches photographed beside a horse without implying that the horse has already received the product.","placementVerificationRequired":false},
+    {"id":"aculife-patch-closeup","product":"AcuLife","audience":"horse","priority":1,"brief":"Close-up of the genuine current AcuLife tan and white patches, bead and packaging with all identifying details legible.","placementVerificationRequired":false},
+    {"id":"x39-patch-hand","product":"X39","audience":"rider","priority":1,"brief":"Current X39 patch and backing held in a consenting adult's hand with the X39 pack visible in the same setup.","placementVerificationRequired":false},
+    {"id":"icewave-patches-hand","product":"IceWave","audience":"rider","priority":1,"brief":"Current white and tan IceWave patches in a consenting model's hand with packaging visible.","placementVerificationRequired":false},
+    {"id":"icewave-rider-placement","product":"IceWave","audience":"rider","priority":1,"brief":"Genuine IceWave white and tan patches applied to a consenting adult according to current official guidance.","placementVerificationRequired":true},
+    {"id":"x39-application","product":"X39","audience":"rider","priority":1,"brief":"Current X39 patch being removed from its backing and applied to a consenting adult according to current official guidance.","placementVerificationRequired":true},
+    {"id":"lifewave-patch-skin-closeup","product":"LifeWave patch range","audience":"rider","priority":2,"brief":"Close-up of a genuine, identifiable LifeWave patch on clean, undamaged skin with its product pack in the same photographic setup.","placementVerificationRequired":true},
+    {"id":"product-pack-patch-closeup","product":"LifeWave patch range","audience":"horse-and-rider","priority":2,"brief":"Editorial tabletop close-up pairing current product packaging with the matching genuine physical patches; do not combine different products ambiguously.","placementVerificationRequired":false},
+    {"id":"horse-rider-products","product":"AcuLife and rider patch range","audience":"horse-and-rider","priority":3,"brief":"Consenting rider and horse together with genuine products clearly visible as an EquineVital-owned campaign portrait; avoid implying application unless patches are correctly placed and visible.","placementVerificationRequired":false}
+  ],
+  "status": "awaiting EquineVital-owned photography or documented approved media",
+  "lastUpdated": "2026-08-07"
+}

@@ -1,0 +1,32 @@
+{
+  "auditedAt": "2026-08-07",
+  "policy": {
+    "approvedForLocalUse": "Existing project-approved product packaging and original EquineVital educational artwork only.",
+    "officialButPermissionUnclear": "LifeWave website images, placement-guide images, IFU photographs, Facebook media, YouTube thumbnails and extracted video stills require written approval before local republication.",
+    "notSuitable": "Distributor media, Pinterest, search thumbnails, watermarked stock, private social posts and generic photography represented as product use.",
+    "sources": [
+      "https://www.lifewave.com/lifewaveinc/home/patch-placement-guide",
+      "https://www.lifewave.com/lifewaveinc/home/terms-of-use",
+      "https://www.lifewave.com/lifewaveinc/home/compliance",
+      "https://secure.lifewave.com/pdfs/policies/PnP_US_EN_16Apr2025.pdf",
+      "https://www.youtube.com/@LifeWaveHealth",
+      "https://www.youtube.com/watch?v=AQgRoIZZkcA",
+      "https://secure.lifewave.com/pdfs/ifu/AL02IB-UNI1_R01.pdf"
+    ]
+  },
+  "products": [
+    {"product":"aculife","audience":"horse","officialImagesFound":8,"actualUseImagesFound":2,"placementImagesFound":5,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/aculife.webp"],"permissionUnclear":7,"notUsable":1,"sourceUrls":["https://secure.lifewave.com/pdfs/ifu/AL02IB-UNI1_R01.pdf","https://vimeo.com/447980354"],"note":"Authentic equine application/placement material exists, but no new static image was copied without written republication permission."},
+    {"product":"x39","audience":"rider","officialImagesFound":4,"actualUseImagesFound":1,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/x39.webp","assets/placement/x39/verified-use-method.svg"],"permissionUnclear":3,"notUsable":1,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide","https://www.youtube.com/watch?v=AQgRoIZZkcA"],"note":"Official placement video is link/embed eligible; extracted still publication was not authorized."},
+    {"product":"x49","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/x49.webp","assets/placement/x49/verified-use-method.svg"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"icewave","audience":"rider-and-horse","officialImagesFound":4,"actualUseImagesFound":1,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/icewave.webp","assets/placement/icewave/verified-use-method.svg"],"permissionUnclear":3,"notUsable":1,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide","https://vimeo.com/723111100"]},
+    {"product":"energy-enhancer","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/energy-enhancer.webp"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"],"note":"WHITE right / TAN left remains the verified direction."},
+    {"product":"aeon","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/aeon.webp","assets/placement/aeon/verified-use-method.svg"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"carnosine","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/carnosine.webp","assets/placement/carnosine/verified-use-method.svg"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"glutathione","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/glutathione.webp","assets/placement/glutathione/verified-use-method.svg"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"sp6-complete","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/sp6-complete.webp"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"alavida","audience":"rider","officialImagesFound":3,"actualUseImagesFound":0,"placementImagesFound":2,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/alavida.webp"],"permissionUnclear":2,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/home/patch-placement-guide"]},
+    {"product":"cellergize-morning","audience":"rider","officialImagesFound":1,"actualUseImagesFound":0,"placementImagesFound":0,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/cellergize-morning.webp","assets/placement/cellergize-morning/preparation-draft.svg"],"permissionUnclear":0,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/store/products"],"note":"Non-patch product; placement does not apply."},
+    {"product":"cellergize-evening","audience":"rider","officialImagesFound":1,"actualUseImagesFound":0,"placementImagesFound":0,"approvedForLocalDownload":0,"existingApprovedLocalAssets":["assets/products/cellergize-evening.webp","assets/placement/cellergize-evening/preparation-draft.svg"],"permissionUnclear":0,"notUsable":0,"sourceUrls":["https://www.lifewave.com/lifewaveinc/store/products"],"note":"Non-patch product; placement does not apply."}
+  ],
+  "excluded": [{"product":"silent-nights","reason":"Not an active EquineVital catalogue product in product-data.js; researched in the official guide but not wired into the site."}]
+}

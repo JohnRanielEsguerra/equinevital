@@ -13,6 +13,8 @@ fs.copyFileSync(path.join(root, "data", "testimonial-image-manifest.json"), path
 fs.copyFileSync(path.join(root, "data", "video-guides.json"), path.join(out, "data", "video-guides.json"));
 fs.copyFileSync(path.join(root, "data", "faqs.json"), path.join(out, "data", "faqs.json"));
 fs.copyFileSync(path.join(root, "data", "research-studies.json"), path.join(out, "data", "research-studies.json"));
+fs.copyFileSync(path.join(root, "data", "product-photo-library.json"), path.join(out, "data", "product-photo-library.json"));
+fs.copyFileSync(path.join(root, "data", "product-image-manifest.json"), path.join(out, "data", "product-image-manifest.json"));
 // Draft anatomical artwork is not shipped. Verified use-method references and
 // official LifeWave placement-guide assets are retained for product education.
 fs.rmSync(path.join(out, "assets", "guidance"), { recursive: true, force: true });

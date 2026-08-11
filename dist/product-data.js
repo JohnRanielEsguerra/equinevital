@@ -172,10 +172,22 @@ const modalProductDetails = {
 };
 
 const officialPlacementUrl = "https://www.lifewave.com/lifewaveinc/home/patch-placement-guide";
+const verifiedProductMedia = Object.freeze({
+  aculife: Object.freeze([
+    { src:"assets/videos/447980354-thumbnail.jpg", width:1280, height:720, alt:"Horse and rider in the official LifeWave AcuLife demonstration video", label:"Equine demonstration", category:"use" },
+    { src:"assets/products/aculife.webp", width:7582, height:5302, alt:"AcuLife official product packaging", label:"Product packaging", category:"product" }
+  ]),
+  icewave: Object.freeze([
+    { src:"assets/videos/723111100-thumbnail.jpg", width:1280, height:720, alt:"Presenter in a verified LifeWave patch placement demonstration video", label:"Placement demonstration", category:"use" },
+    { src:"assets/placement/icewave/verified-use-method.svg", width:960, height:720, alt:"EquineVital verified IceWave white and tan patch use-method visual", label:"White and tan use method", category:"placement" },
+    { src:"assets/products/icewave.webp", width:811, height:661, alt:"IceWave official product packaging", label:"Product packaging", category:"product" }
+  ])
+});
 Object.entries(modalProductDetails).forEach(([key, modal]) => Object.assign(productDetails[key], modal, {
   productSourceUrl: productDetails[key].sourceUrl,
   placementSourceUrl: modal.type === "patch" ? officialPlacementUrl : null,
   lastVerified: "2026-08-07",
+  mediaGallery: verifiedProductMedia[key] || [],
   cautions: modal.type === "patch"
     ? ["Remove if discomfort or skin irritation occurs.","For external use only; do not ingest or reuse.","Do not apply over wounds or damaged skin.","Consult a health professional when appropriate; do not use if pregnant, nursing or for children.","Store away from direct sunlight."]
     : ["Use as directed and do not exceed the stated serving.","Consult a qualified healthcare professional when appropriate.","Keep out of reach of children."],

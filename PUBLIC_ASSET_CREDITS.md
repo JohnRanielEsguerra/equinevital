@@ -87,3 +87,37 @@ Updated 7 August 2026. The unified Science & Research section reuses three local
 ## Product placement references
 
 - **LifeWave placement-guide front and back body visuals:** LifeWave official Patch Uses & Placement Guide, retrieved 7 August 2026 from `https://www.lifewave.com/lifewaveinc/home/patch-placement-guide`. Copyright LifeWave; retained locally only as supporting product-guidance assets. Local files: `assets/placement/official/lifewave-human-front.png` and `assets/placement/official/lifewave-human-back.png`.
+
+## Product-use conversion gallery and modal media
+
+Updated and verified 7 August 2026. These assets were already locally hosted for approved EquineVital product education and existing product/video interfaces. No image is hotlinked and no permissive licence is asserted for LifeWave-owned material.
+
+- `assets/videos/447980354-thumbnail.jpg` — LifeWave Inc, official AcuLife video thumbnail, source page `https://vimeo.com/447980354`, LifeWave copyright. Used for horse-use context in the early gallery and AcuLife modal.
+- `assets/videos/723111100-thumbnail.jpg` — LifeWave Inc, official patch-placement video thumbnail, source page `https://vimeo.com/723111100`, LifeWave copyright. Used for rider/application context in the early gallery and IceWave modal.
+- `assets/products/*.webp` — official product packaging artwork sourced from the corresponding LifeWave product pages. LifeWave copyright; used only for product identification and education. Per-product source URLs are recorded in `data/product-photo-library.json` and `data/product-image-manifest.json`.
+- `assets/placement/*/verified-use-method.svg` — original EquineVital instructional artwork based on verified written use directions. These visuals explain method and orientation only; they intentionally do not claim anatomical coordinates.
+
+The full local filename, source page, organisation, reuse status, product, intended use and verification date are recorded in `data/product-image-manifest.json`. Where no verified, reusable product-specific use or placement image is available, `data/product-photo-library.json` records the fallback explicitly instead of substituting another product’s imagery.
+
+Current-use clarification (7 August 2026): video thumbnails remain connected only to the existing verified video/product interfaces. The early campaign uses only approved product assets and product-specific EquineVital placement/method artwork.
+
+The early campaign's X39 tile opens the official LifeWave X39 placement video (`https://www.youtube.com/watch?v=AQgRoIZZkcA`) through YouTube's privacy-enhanced embed domain. No frame or thumbnail from that video is downloaded or republished. AcuLife and IceWave use existing approved local product packaging; IceWave is paired with original EquineVital product-specific method artwork.
+
+### Superseded everyday-use campaign context
+
+Historical record only. These two earlier context photographs are no longer used by the everyday-use campaign.
+
+- Horse context: `assets/images/testimonials/photos/horse-wellness.jpg` — Halise Nur Özcanlı, Pexels License, https://www.pexels.com/photo/close-up-of-horse-with-person-s-hand-in-stable-28644246/. Product association: separate AcuLife packaging inset; audience: horses.
+- Rider context: `assets/images/testimonials/photos/dressage.jpg` — Mark Thomas, Pexels License, https://www.pexels.com/photo/equestrian-rider-in-outdoor-dressage-arena-31549461/. Product association: separate IceWave packaging inset; audience: riders.
+- Placement preview: `assets/placement/icewave/verified-use-method.svg` — original EquineVital method artwork based on the current official LifeWave guide; it does not claim anatomical coordinates.
+
+### Withdrawn product-use context library
+
+Historical research record only. These photographs were rejected for the product-use campaign because the genuine LifeWave or AcuLife product was not part of the original photograph. They are no longer referenced by the product manifests or website, and their local optimized files were removed.
+
+- `assets/images/product-use/licensed-context/horse-grooming-{720,1200}.webp` — Barbara Olsen, Pexels License. Source: https://www.pexels.com/photo/close-up-of-brushing-horse-7883343/. Original: https://images.pexels.com/photos/7883343/pexels-photo-7883343.jpeg. Intended use: everyday horse-care context paired with a separate approved AcuLife pack. Honest caption: “Context photograph — not an AcuLife application.”
+- `assets/images/product-use/licensed-context/horse-hoof-care-{720,1200}.webp` — Barbara Olsen, Pexels License. Source: https://www.pexels.com/photo/woman-checking-horse-hoof-7882940/. Original: https://images.pexels.com/photos/7882940/pexels-photo-7882940.jpeg. Intended use: optional professional horse-care context; not product application.
+- `assets/images/product-use/licensed-context/rider-neck-taping-{720,1200}.webp` — Danik Prihodko, Pexels License. Source: https://www.pexels.com/photo/person-making-taping-to-woman-s-neck-8219055/. Original: https://images.pexels.com/photos/8219055/pexels-photo-8219055.jpeg. Intended use: wearable/taping context paired with a separate approved IceWave pack. Honest caption: “Context photograph — shown tape is not LifeWave.”
+- `assets/images/product-use/licensed-context/rider-back-taping-{720,1200}.webp` — Antoni Shkraba Studio, Pexels License. Source: https://www.pexels.com/photo/physiotherapist-sticking-kinesiology-tapes-on-mans-back-6076134/. Original: https://images.pexels.com/photos/6076134/pexels-photo-6076134.jpeg. Intended use: optional wearable/taping context; not LifeWave use.
+
+All four photographs were downloaded and reviewed on 7 August 2026, then withdrawn and deleted after the stricter product-connected-image rule was adopted. The records above remain solely as an audit trail.

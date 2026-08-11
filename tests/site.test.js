@@ -44,6 +44,28 @@ test("sections appear in the required order", () => {
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
 });
 
+test("early homepage separates positioning, everyday use, featured products and product matching", () => {
+  const ids = ["home", "start-here", "products-in-use", "featured-products", "products"];
+  const positions = ids.map((id) => html.indexOf(`id="${id}"`));
+  assert.ok(positions.every((position) => position >= 0));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+  const story = html.match(/<section id="products-in-use"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(story, /See EquineVital in Everyday Use/);
+  assert.match(story, /assets\/products\/aculife\.webp/);
+  assert.match(story, /data-video-id="AQgRoIZZkcA"/);
+  assert.match(story, /assets\/products\/x39\.webp/);
+  assert.match(story, /assets\/placement\/icewave\/verified-use-method\.svg/);
+  assert.doesNotMatch(story, /licensed-context|horse-care-application|active-equestrian|horse-wellness\.jpg|dressage\.jpg|kinesiology|context photograph/i);
+  for (const asset of ["assets/products/aculife.webp", "assets/products/x39.webp", "assets/products/icewave.webp", "assets/placement/icewave/verified-use-method.svg"]) assert.ok(fs.existsSync(asset), asset);
+  for (const product of ["aculife", "x39", "icewave"]) assert.match(story, new RegExp(`data-product-details="${product}"`));
+  const research = JSON.parse(fs.readFileSync("data/product-asset-research.json", "utf8"));
+  assert.equal(research.products.length, 12);
+  assert.ok(research.products.every((item) => Number.isInteger(item.permissionUnclear) && Array.isArray(item.existingApprovedLocalAssets)));
+  const photography = JSON.parse(fs.readFileSync("data/product-photography-needed.json", "utf8"));
+  assert.equal(photography.shots.length, 10);
+  assert.ok(photography.shots.every((shot) => shot.product && shot.brief && Number.isInteger(shot.priority)));
+});
+
 test("knowledge hub uses structured searchable FAQ data and connected actions", () => {
   const faqs = JSON.parse(fs.readFileSync("data/faqs.json", "utf8"));
   assert.equal(faqs.length, 42);
@@ -236,7 +258,7 @@ test("hero carousel has three accessible slides and optimized local images", () 
   assert.match(html, /rel="preload" as="image" href="assets\/hero\/equinevital-editorial-hero\.png"/);
   assert.match(hero, /<img src="assets\/hero\/equinevital-editorial-hero\.png"[^>]+fetchpriority="high"/);
   assert.equal((hero.match(/loading="lazy"/g) || []).length, 2);
-  for (const target of ["#products", "#horses", "#resources", "#rider-products", "#contact"]) assert.match(hero, new RegExp(`href="${target}"`));
+  for (const target of ["#start-here", "#placement", "#contact"]) assert.match(hero, new RegExp(`href="${target}"`));
   assert.doesNotMatch(html, /Approved competition imagery required/);
 });
 
@@ -457,7 +479,8 @@ test("Horse Wellness Hub connects products, routines, placement and verified vid
   assert.match(horseSection, /data-product-details="aculife"/);
   assert.match(script, /data-product-details="\$\{key\}"/);
   assert.match(html, /id="placement"/);
-  assert.equal((html.match(/data-drawer-target="placement"/g) || []).length >= 6, true);
+  assert.equal((html.match(/data-placement-product=/g) || []).length, 6);
+  assert.match(script, /data-drawer-target="placement"/);
   assert.match(html, /id="video-guides-title">Helpful Videos/);
   assert.doesNotMatch(horseSection, /Coming Soon/);
   assert.doesNotMatch(horseSection, /href="#"/);
