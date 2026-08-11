@@ -1,0 +1,11 @@
+{
+  "auditedDate": "2026-08-11",
+  "backOfficeAssetDirectoryFound": false,
+  "notes": "No downloadable LifeWave Back Office placement package was present in the workspace. Temporary EquineVital method and horse SVGs are excluded from the placement panel.",
+  "assets": [
+    {"product":"X39, X49, Aeon, Carnosine, Glutathione, IceWave, Energy Enhancer, SP6 Complete, Alavida","approvedFile":"assets/placement/official/lifewave-human-front.png; assets/placement/official/lifewave-human-back.png","version":"Current live placement-guide artwork verified 2026-08-11","source":"Current LifeWave Patch Placement Guide","usedOnWebsite":true},
+    {"product":"AcuLife","approvedFile":"assets/placement/official/aculife-ifu-AL02IB-UNI1-R01.pdf","version":"AL02IB-UNI1 R01","source":"Current official LifeWave AcuLife IFU","usedOnWebsite":true},
+    {"product":"X39, X49, Aeon, Carnosine, Glutathione, IceWave","approvedFile":"assets/placement/*/verified-use-method.svg","version":"Temporary EquineVital drafts dated 2026-07-27","source":"Original EquineVital artwork, not LifeWave placement artwork","usedOnWebsite":false},
+    {"product":"AcuLife","approvedFile":"assets/placement/aculife/*-draft.svg","version":"Temporary EquineVital drafts dated 2026-07-27","source":"Original EquineVital artwork, not LifeWave placement artwork","usedOnWebsite":false}
+  ]
+}

@@ -1,5 +1,5 @@
 const body = document.body;
-const HERO_AUTOPLAY_MS = 3000;
+const HERO_AUTOPLAY_MS = 6000;
 const heroCarousel = document.querySelector(".hero-carousel");
 
 if (heroCarousel) {
@@ -766,6 +766,78 @@ if (placementPreview && placementProductButtons.length) {
   });
   renderPlacementPreview("x39");
 }
+if (placementPreview && document.querySelector("[data-placement-selector]")) {
+  const selector = document.querySelector("[data-placement-selector]");
+  let guides = [];
+  let activeGuide = "x39";
+  let activeMarker = null;
+  const safe = (value) => String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+  const diagrams = (guide) => {
+    if (guide.placementType === "horse") return `<figure class="official-ifu"><iframe src="assets/placement/official/aculife-ifu-AL02IB-UNI1-R01.pdf#page=1&view=FitH" title="Official LifeWave AcuLife Instructions for Use, AL02IB-UNI1 R01"></iframe><figcaption>Official LifeWave AcuLife IFU · AL02IB-UNI1 R01</figcaption></figure>`;
+    const views = [{ id: "front", label: "Front", src: "assets/placement/official/lifewave-human-front.png" }, { id: "back", label: "Back", src: "assets/placement/official/lifewave-human-back.png" }];
+    return `<div class="placement-diagrams${guide.placementType === "horse" ? " placement-diagrams--horse" : ""}">${views.map((view) => {
+      const points = guide.placementPoints.filter((point) => point.view === view.id);
+      return `<figure class="placement-diagram"><div class="placement-diagram__canvas"><img src="${view.src}" alt="Official LifeWave ${view.label.toLowerCase()} placement artwork showing ${points.length} current ${safe(guide.product)} locations"><div class="placement-markers">${points.map((point) => { const number = guide.placementPoints.indexOf(point) + 1; return `<button class="placement-marker" type="button" style="--x:${point.x}%;--y:${point.y}%" data-placement-point="${safe(point.id)}" aria-label="Official LifeWave placement ${number}, ${view.label} view"><span>${number}</span></button>`; }).join("")}</div></div><figcaption>Official LifeWave · ${view.label}</figcaption></figure>`;
+    }).join("")}</div><p class="official-visual-note">Official LifeWave placement artwork and current guide positions. Numbering is provided only for accessible selection.</p><div class="placement-location-card" data-placement-location aria-live="polite"><strong>Select a numbered location</strong><span>The selected marker corresponds directly to the current official LifeWave guide.</span></div>`;
+  };
+  const renderGuide = (id, focusHeading = false) => {
+    const guide = guides.find((item) => item.id === id);
+    if (!guide) return;
+    activeGuide = id;
+    activeMarker = null;
+    selector.querySelectorAll("[data-placement-product]").forEach((button) => {
+      const selected = button.dataset.placementProduct === id;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    const combination = guide.combinationInstructions.length ? `<details class="placement-disclosure placement-combination"><summary>Using Y-Age products together</summary><ul>${guide.combinationInstructions.map((item) => `<li>${safe(item)}</li>`).join("")}</ul></details>` : "";
+    placementPreview.innerHTML = `<header><p class="eyebrow">${safe(guide.audience)}</p><h3>${safe(guide.product)}</h3><p>${safe(guide.intro)}</p></header><div class="placement-content"><section class="placement-visual"><h4>Placement</h4>${guide.placementType === "paired-human" ? '<div class="patch-pair-key"><span class="patch-swatch patch-swatch--white">WHITE PATCH</span><span class="patch-swatch patch-swatch--tan">TAN PATCH</span></div>' : ""}${diagrams(guide)}</section><section class="placement-instructions"><h4>How to use</h4><ol>${guide.instructions.map((item) => `<li>${safe(item)}</li>`).join("")}</ol>${combination}<details class="placement-disclosure"><summary>Cautions &amp; Important Information</summary><ul>${guide.warnings.map((item) => `<li>${safe(item)}</li>`).join("")}</ul></details><div class="placement-preview__actions"><a class="button" href="${safe(guide.officialGuide)}" target="_blank" rel="noopener noreferrer">${id === "icewave" ? "View IceWave Instructions" : "View Official Guide"} <span aria-hidden="true">↗</span></a><a class="button button-outline" href="#contact" data-placement-contact="${id}">Ask About Placement</a><button class="text-button" type="button" data-product-details="${id}" aria-haspopup="dialog">View Product <span aria-hidden="true">→</span></button></div></section></div>`;
+    if (focusHeading) { const heading = placementPreview.querySelector("h3"); heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  };
+  const showPoint = (button) => {
+    const guide = guides.find((item) => item.id === activeGuide);
+    const point = guide?.placementPoints.find((item) => item.id === button.dataset.placementPoint);
+    if (!point) return;
+    activeMarker?.classList.remove("is-active");
+    activeMarker = button;
+    button.classList.add("is-active");
+    const number = guide.placementPoints.indexOf(point) + 1;
+    placementPreview.querySelector("[data-placement-location]").innerHTML = `<strong>Official LifeWave placement ${number}</strong><span>Shown at the exact current guide position. Follow the official instructions alongside the visual.</span>`;
+  };
+  placementPreview.addEventListener("click", (event) => {
+    const marker = event.target.closest("[data-placement-point]");
+    if (marker) showPoint(marker);
+    const contact = event.target.closest("[data-placement-contact]");
+    if (contact) {
+      const guide = guides.find((item) => item.id === contact.dataset.placementContact);
+      const productInterest = document.querySelector("#product-interest");
+      const help = document.querySelector("#help");
+      const message = document.querySelector("#message");
+      if (productInterest) productInterest.value = guide.product.replace("®", "");
+      if (help) help.value = "Placement Guidance";
+      if (message && !message.value.trim()) message.value = `Hello, I would like placement guidance for ${guide.product}.`;
+    }
+  });
+  placementPreview.addEventListener("focusin", (event) => { const marker = event.target.closest("[data-placement-point]"); if (marker) showPoint(marker); });
+  placementPreview.addEventListener("keydown", (event) => { if (event.key === "Escape" && activeMarker) { activeMarker.classList.remove("is-active"); activeMarker.focus(); activeMarker = null; } });
+  fetch("data/placement-guides.json").then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then((data) => {
+    guides = data.products;
+    selector.innerHTML = guides.map((guide, index) => `<button type="button" role="option" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-placement-product="${guide.id}">${safe(guide.selectorLabel)}</button>`).join("");
+    selector.addEventListener("click", (event) => { const button = event.target.closest("[data-placement-product]"); if (button) renderGuide(button.dataset.placementProduct, true); });
+    selector.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const buttons = [...selector.querySelectorAll("[data-placement-product]")];
+      const index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next].focus();
+      renderGuide(buttons[next].dataset.placementProduct);
+    });
+    renderGuide("x39");
+  }).catch(() => { placementPreview.innerHTML = '<p class="placement-loading">Placement guidance could not be loaded. Please ask EquineVital for help.</p>'; });
+}
+
 productDrawerClose.addEventListener("click", closeProductDrawer);
 productDrawerBackdrop.addEventListener("click", closeProductDrawer);
 productModalSecondaryActions.addEventListener("click", (event) => {

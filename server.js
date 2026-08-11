@@ -382,7 +382,7 @@ function createServer(options = {}) {
   const publicFiles = new Set([
     "index.html", "styles.css", "drawer-guidance.css", "navigation.js", "navigation-scroll.js", "footer-controller.js", "shop-links.js",
     "product-data.js", "experiences-data.js", "experiences.js", "faq-search.js", "faq-knowledge.js",
-    "contact-validation.js", "script.js", "research-library.js", "contact-form.js", "data/video-guides.json", "data/faqs.json", "data/research-studies.json"
+    "contact-validation.js", "script.js", "research-library.js", "contact-form.js", "data/video-guides.json", "data/faqs.json", "data/research-studies.json", "data/placement-guides.json", "data/placement-asset-inventory.json"
   ]);
   return http.createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
@@ -399,8 +399,11 @@ function createServer(options = {}) {
     if (relative.startsWith("..") || path.isAbsolute(relative) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       return response.writeHead(404).end("Not found");
     }
+    const headers = requested === "assets/placement/official/aculife-ifu-AL02IB-UNI1-R01.pdf"
+      ? { ...SECURITY_HEADERS, "Content-Security-Policy": "default-src 'self'; frame-ancestors 'self'", "X-Frame-Options": "SAMEORIGIN" }
+      : SECURITY_HEADERS;
     response.writeHead(200, {
-      ...SECURITY_HEADERS,
+      ...headers,
       "Content-Type": types[path.extname(file)] || "application/octet-stream",
       "Cache-Control": "no-cache"
     });

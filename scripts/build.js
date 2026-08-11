@@ -15,9 +15,12 @@ fs.copyFileSync(path.join(root, "data", "faqs.json"), path.join(out, "data", "fa
 fs.copyFileSync(path.join(root, "data", "research-studies.json"), path.join(out, "data", "research-studies.json"));
 fs.copyFileSync(path.join(root, "data", "product-photo-library.json"), path.join(out, "data", "product-photo-library.json"));
 fs.copyFileSync(path.join(root, "data", "product-image-manifest.json"), path.join(out, "data", "product-image-manifest.json"));
+fs.copyFileSync(path.join(root, "data", "placement-guides.json"), path.join(out, "data", "placement-guides.json"));
+fs.copyFileSync(path.join(root, "data", "placement-asset-inventory.json"), path.join(out, "data", "placement-asset-inventory.json"));
+fs.copyFileSync(path.join(root, "data", "everyday-use-assets.json"), path.join(out, "data", "everyday-use-assets.json"));
 // Draft anatomical artwork is not shipped. Verified use-method references and
 // official LifeWave placement-guide assets are retained for product education.
-fs.rmSync(path.join(out, "assets", "guidance"), { recursive: true, force: true });
+// Original EquineVital guidance artwork is required by the interactive placement guide.
 fs.rmSync(path.join(out, "assets", "diagram-sources"), { recursive: true, force: true });
 fs.rmSync(path.join(out, "assets", "images", "testimonials", "people", "roy-cooper-source.jpg"), { force: true });
 fs.rmSync(path.join(out, "assets", "images", "testimonials", "artwork"), { recursive: true, force: true });

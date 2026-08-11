@@ -1,0 +1,12 @@
+{
+  "section": "See Wellness in Everyday Life",
+  "site": "EquineVital website",
+  "dateAdded": "2026-08-11",
+  "disclosure": "AI-generated illustrative lifestyle imagery; not customer testimony, documentary photography, clinical evidence, official placement artwork or proof of outcomes.",
+  "assets": [
+    {"source":"assets/images/everyday-use/horse-wellness.png","purpose":"Primary equine wellness lifestyle image","aiGenerated":true,"optimized":["assets/images/everyday-use/horse-wellness-640.webp","assets/images/everyday-use/horse-wellness-1024.webp","assets/images/everyday-use/horse-wellness-1448.webp"]},
+    {"source":"assets/images/everyday-use/rider-stable-wellness.png","purpose":"Rider and stable lifestyle image","aiGenerated":true,"optimized":["assets/images/everyday-use/rider-stable-wellness-640.webp","assets/images/everyday-use/rider-stable-wellness-1024.webp","assets/images/everyday-use/rider-stable-wellness-1536.webp"]},
+    {"source":"assets/images/everyday-use/active-horse-rider.png","purpose":"Active riding and training lifestyle image","aiGenerated":true,"optimized":["assets/images/everyday-use/active-horse-rider-640.webp","assets/images/everyday-use/active-horse-rider-1024.webp","assets/images/everyday-use/active-horse-rider-1448.webp"]},
+    {"source":"assets/images/everyday-use/rider-everyday-wellness.png","purpose":"Personal everyday wellness lifestyle image","aiGenerated":true,"optimized":["assets/images/everyday-use/rider-everyday-wellness-640.webp","assets/images/everyday-use/rider-everyday-wellness-1024.webp","assets/images/everyday-use/rider-everyday-wellness-1536.webp"]}
+  ]
+}

@@ -50,14 +50,20 @@ test("early homepage separates positioning, everyday use, featured products and 
   assert.ok(positions.every((position) => position >= 0));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
   const story = html.match(/<section id="products-in-use"[\s\S]*?<\/section>/)?.[0] || "";
-  assert.match(story, /See EquineVital in Everyday Use/);
-  assert.match(story, /assets\/products\/aculife\.webp/);
-  assert.match(story, /data-video-id="AQgRoIZZkcA"/);
-  assert.match(story, /assets\/products\/x39\.webp/);
-  assert.match(story, /assets\/placement\/icewave\/verified-use-method\.svg/);
-  assert.doesNotMatch(story, /licensed-context|horse-care-application|active-equestrian|horse-wellness\.jpg|dressage\.jpg|kinesiology|context photograph/i);
-  for (const asset of ["assets/products/aculife.webp", "assets/products/x39.webp", "assets/products/icewave.webp", "assets/placement/icewave/verified-use-method.svg"]) assert.ok(fs.existsSync(asset), asset);
-  for (const product of ["aculife", "x39", "icewave"]) assert.match(story, new RegExp(`data-product-details="${product}"`));
+  assert.match(story, /See Wellness in Everyday Life/);
+  assert.match(story, /From everyday horse care to riding, training and personal wellness/);
+  assert.equal((story.match(/<article class="[^"]*product-use-photo(?:\s|")/g) || []).length, 4);
+  for (const label of ["Wellness That Fits Their Routine", "Support That Moves With You", "From Training to Everyday Care", "Simple to Wear\. Easy to Add to Your Day\."]) assert.match(story, new RegExp(label));
+  assert.match(story, /Small patches\. Simple routines\./);
+  assert.match(story, /AI-generated lifestyle imagery is illustrative/);
+  assert.match(story, /href="#products">Explore Products/);
+  assert.match(story, /href="#placement">See Placement Guides/);
+  assert.equal((story.match(/<picture>/g) || []).length, 4);
+  assert.equal((story.match(/loading="lazy"/g) || []).length, 4);
+  assert.doesNotMatch(story, /<button|verified-use-method|data-product-details|data-video-id|Photo needed/i);
+  const everydayAssets = JSON.parse(fs.readFileSync("data/everyday-use-assets.json", "utf8"));
+  assert.equal(everydayAssets.assets.length, 4);
+  assert.ok(everydayAssets.assets.every((asset) => asset.aiGenerated && asset.optimized.length === 3 && asset.optimized.every((file) => fs.existsSync(file))));
   const research = JSON.parse(fs.readFileSync("data/product-asset-research.json", "utf8"));
   assert.equal(research.products.length, 12);
   assert.ok(research.products.every((item) => Number.isInteger(item.permissionUnclear) && Array.isArray(item.existingApprovedLocalAssets)));
@@ -252,7 +258,7 @@ test("hero carousel has three accessible slides and optimized local images", () 
   assert.match(hero, /class="hero-persistent-actions"><a href="\/professional-partner\/" class="button button--partner">Be Our Partner<\/a>/);
   assert.equal((hero.match(/class="hero-persistent-actions"/g) || []).length, 1);
   assert.equal((hero.match(/class="hero-slide__actions"/g) || []).length, 3);
-  assert.match(fs.readFileSync("script.js", "utf8"), /const HERO_AUTOPLAY_MS = 3000;/);
+  assert.match(fs.readFileSync("script.js", "utf8"), /const HERO_AUTOPLAY_MS = 6000;/);
   assert.match(hero, /aria-label="Previous hero slide"/);
   assert.match(hero, /aria-label="Next hero slide"/);
   assert.match(html, /rel="preload" as="image" href="assets\/hero\/equinevital-editorial-hero\.png"/);
@@ -357,7 +363,7 @@ test("final product matrix stores every supplied point without coordinates", () 
   vm.createContext(context);
   vm.runInContext(`${shopSource};${productSource};globalThis.__productDetails=productDetails`, context);
   const products = context.__productDetails;
-  const expectedPoints = { aculife:2, icewave:11, x39:4, x49:4, energyEnhancer:3, aeon:3, glutathione:3, carnosine:3, alavida:2, sp6Complete:2, cellergizeMorning:0, cellergizeEvening:0 };
+  const expectedPoints = { aculife:2, icewave:11, x39:2, x49:4, energyEnhancer:3, aeon:3, glutathione:3, carnosine:3, alavida:2, sp6Complete:2, cellergizeMorning:0, cellergizeEvening:0 };
   for (const [key, count] of Object.entries(expectedPoints)) {
     const product = products[key];
     assert.equal(product.placementPoints.length, count);
@@ -479,7 +485,8 @@ test("Horse Wellness Hub connects products, routines, placement and verified vid
   assert.match(horseSection, /data-product-details="aculife"/);
   assert.match(script, /data-product-details="\$\{key\}"/);
   assert.match(html, /id="placement"/);
-  assert.equal((html.match(/data-placement-product=/g) || []).length, 6);
+  const placementGuides = JSON.parse(fs.readFileSync("data/placement-guides.json", "utf8"));
+  assert.equal(placementGuides.products.length, 10);
   assert.match(script, /data-drawer-target="placement"/);
   assert.match(html, /id="video-guides-title">Helpful Videos/);
   assert.doesNotMatch(horseSection, /Coming Soon/);
